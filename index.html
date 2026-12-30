@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>미니앱</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="미니앱">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --text: #111214;
+    --quiet: #6B7078;
+    --line: rgba(17, 18, 20, 0.07);
+    --shadow: 0 1px 2px rgba(17, 18, 20, 0.04), 0 8px 24px rgba(17, 18, 20, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --text: #F4F5F7;
+      --quiet: #A5AAB5;
+      --line: rgba(255, 255, 255, 0.08);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    -webkit-text-size-adjust: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  main {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: calc(env(safe-area-inset-top) + 48px) 20px calc(env(safe-area-inset-bottom) + 32px);
+  }
+  h1 {
+    margin: 0 0 20px 4px;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .apps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .app-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 88px;
+    padding: 14px 16px;
+    background: var(--card);
+    color: inherit;
+    text-decoration: none;
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.12s ease, opacity 0.12s ease;
+  }
+  .app-card:active {
+    transform: scale(0.98);
+    opacity: 0.85;
+  }
+  .app-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    flex-shrink: 0;
+    display: block;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+  .app-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+  }
+  .app-name {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .app-desc {
+    font-size: 14px;
+    color: var(--quiet);
+    line-height: 1.4;
+  }
+  .chevron {
+    width: 20px;
+    height: 20px;
+    color: var(--quiet);
+    flex-shrink: 0;
+  }
+  .hint {
+    margin: 22px 4px 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--quiet);
+  }
+  .hint strong { font-weight: 600; color: var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <h1>미니앱</h1>
+  <nav class="apps" aria-label="미니앱 목록">
+    <a class="app-card" href="./planner/">
+      <img class="app-icon" src="./planner/icon-180.png" alt="" width="60" height="60">
+      <span class="app-text">
+        <span class="app-name">데일리 타임 플래너</span>
+        <span class="app-desc">하루 일정과 할 일을 시간표로 정리</span>
+      </span>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+    <a class="app-card" href="./kana/">
+      <img class="app-icon" src="./kana/icon-180.png" alt="" width="60" height="60">
+      <span class="app-text">
+        <span class="app-name">히라가나·가타카나 카드</span>
+        <span class="app-desc">읽고 쓰며 익히는 가나 플래시 카드</span>
+      </span>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+  </nav>
+  <p class="hint">아이폰 사파리에서 열고 <strong>공유 → 홈 화면에 추가</strong>하면 앱처럼 쓸 수 있어요.</p>
+</main>
+</body>
+</html>
