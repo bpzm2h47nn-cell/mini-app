@@ -2542,6 +2542,7 @@
       state.sessionWrong = [];
       state.locked = false;
       state.hintUsed = false;
+      clearStalePrefix();
 
       syncControlsUI();
       renderCard(false);
@@ -2617,72 +2618,247 @@
           kanaFeedback.textContent = state.lastPassedInfo;
           state.lastPassedInfo = null;
         }
-        // 입력칸 비우기: 조합이 열려 있으면 blur로 끊은 뒤 비운다 (iOS 한글 조합 잔존 방지).
+        // 입력칸 비우기: iOS WebKit은 값을 비워도 직전 한글 조합을 키보드 버퍼(marked text)에
+        // 남길 수 있어, 카드가 바뀔 때는 매번 readOnly+blur로 조합 버퍼까지 강제 리셋한다.
         // keepFocus는 정답을 직접 입력해 넘어올 때만 true — 처음 보는 글자·정답 보고 넘기기에서는
         // 포커스를 잡지 않아 키보드가 올라오지 않는다.
-        clearAnswerInput(keepFocus);
-        if (keepFocus && document.activeElement !== answerInput) {
-          answerInput.focus();
-        }
+        clearAnswerInput(keepFocus, true);
       }
     }
 
     function normalizeAnswer(str) {
-      return str.trim().toLowerCase().replace(/\s+/g, "");
+      // NFD로 들어오는 한글 조합도 같은 글자로 비교되도록 NFC로 맞춘다.
+      return str.normalize("NFC").trim().toLowerCase().replace(/\s+/g, "");
     }
 
     let autoAdvanceTimer = null;
 
-    // ===== iOS 한글 IME 조합 잔존 대응 =====
+    // ===== iOS 한글 IME 조합 잔존 대응 (2중 안전장치) =====
     // iOS 두벌식 한글은 "고"처럼 한 음절을 입력해도 조합(composition)이 계속 열려 있고,
-    // input.value만 비우면 조합 버퍼가 남아 다음 카드 입력칸에 이전 글자가 붙는다(고→야: "고야").
-    // 그래서 조합이 열린 채 정답이 되면 blur()로 조합을 끝내고(확정) 값을 비운 뒤,
-    // 같은 입력 처리 안에서 바로 focus()해 키보드는 유지한다. blur로 확정된 글자가 늦게
-    // 찍히는 경우까지 compositionend/rAF에서 한 번 더 지운다.
+    // input.value만 비우면 키보드(UIKeyboardImpl)의 marked text 버퍼가 남아 다음 카드 입력칸에
+    // 이전 글자가 붙는다(고 → 야: "고야"). 같은 틱에 blur()+focus()를 부르면 WebKit이 이를
+    // 상쇄해 조합 버퍼를 그대로 두므로, 다음 두 겹으로 막는다.
+    //   1차: flushComposition() — readOnly 토글 + blur로 조합을 실제로 끝내고 값을 비운 뒤
+    //        포커스는 20ms 이상 뒤에 따로 잡는다(같은 틱 blur+focus 금지).
+    //   2차: stalePrefix — 그래도 직전 정답이 입력칸 앞에 붙어 들어오면(input/compositionend/채점)
+    //        앞의 잔존 접두어를 떼어 내고 판정한다("고야" → "야").
+    const STALE_WINDOW_MS = 2000;       // 잔존 접두어 유효 시간. 지나면 자동 해제
+    const STALE_EQUAL_TRUST_MS = 600;   // 같은 발음만 남았을 때 새 입력으로 인정하는 최소 경과
+    const REFOCUS_DELAY_MS = 30;        // blur 뒤 다시 focus까지 간격 (20ms 이상, 같은 틱 금지)
+    const LATE_FLUSH_WINDOW_MS = 400;   // reset 직후 IME가 이전 글자를 늦게 확정하는 시간창
+    const HANGUL_RE = /[가-힣]/;
+
     let imeComposing = false;
     let suppressAnswerInput = false;
     let lastFlushedText = "";
     let lastFlushTime = 0;
+    let refocusTimer = null;
+    let stalePrefix = "";
+    let stalePrefixTime = 0;
+    let staleConsumed = false;     // 잔존 접두어를 이미 떼어 썼는지
+    let staleTypedFresh = false;   // 잔존 기록 뒤 사용자가 새 조합(compositionstart)을 시작했는지
+    let staleSawEmpty = false;     // 새 카드에서 입력칸이 실제로 빈 값이 된 적 있는지 (Backspace 등)
+    let pendingFlushText = "";     // 정답 확정 시 입력칸(=키보드 버퍼)에 남아 있던 글자
 
+    function cancelRefocus() {
+      if (refocusTimer !== null) {
+        clearTimeout(refocusTimer);
+        refocusTimer = null;
+      }
+    }
+
+    function scheduleRefocus() {
+      cancelRefocus();
+      refocusTimer = setTimeout(() => {
+        refocusTimer = null;
+        if (state.mode !== "read") return;
+        if (document.activeElement !== answerInput) answerInput.focus();
+      }, REFOCUS_DELAY_MS);
+    }
+
+    function setStalePrefix(text) {
+      const norm = normalizeAnswer(text);
+      // 한글 음절이 있는 값만 잔존 접두어로 본다. 로마자 정답("n", "go" 등)은 iOS 조합 잔존이
+      // 없고 다음 카드의 로마자 정답("ni" 등) 앞부분과 겹칠 수 있어 제외한다.
+      if (!norm || !HANGUL_RE.test(norm)) {
+        clearStalePrefix();
+        return;
+      }
+      stalePrefix = norm;
+      stalePrefixTime = Date.now();
+      staleConsumed = false;
+      staleTypedFresh = false;
+      staleSawEmpty = false;
+    }
+
+    function clearStalePrefix() {
+      stalePrefix = "";
+      stalePrefixTime = 0;
+      staleConsumed = false;
+      staleTypedFresh = false;
+      staleSawEmpty = false;
+    }
+
+    // 입력칸 표시값(shown: normalizeAnswer 적용)을 이번 카드에서 사용자가 실제로 입력한 값으로 바꾼다.
+    // 직전 정답 잔존 접두어가 맨 앞에 붙어 있으면 떼어 낸다.
+    function resolveEffectiveAnswer(shown, now) {
+      if (!shown) {
+        // reset 직후가 아니라 사용자가 직접 다 지운 경우에는 잔존 접두어를 해제한다.
+        if (stalePrefix && now - lastFlushTime > 150) {
+          staleSawEmpty = true;
+          clearStalePrefix();
+        }
+        return { text: "", stripped: false, staleOnly: false };
+      }
+      if (!stalePrefix || staleConsumed) return { text: shown, stripped: false, staleOnly: false };
+      const age = now - stalePrefixTime;
+      if (age > STALE_WINDOW_MS) {
+        clearStalePrefix();
+        return { text: shown, stripped: false, staleOnly: false };
+      }
+      if (!shown.startsWith(stalePrefix)) {
+        // 잔존 접두어 없이 새 글자가 들어온 것 = 키보드 버퍼가 실제로 비워졌다는 증거
+        if (staleTypedFresh || staleSawEmpty) clearStalePrefix();
+        return { text: shown, stripped: false, staleOnly: false };
+      }
+      if (shown.length > stalePrefix.length) {
+        // "고" + "야" → "고야": 앞의 "고"는 직전 카드 잔존, 실제 입력은 "야"
+        return { text: shown.slice(stalePrefix.length), stripped: true, staleOnly: false };
+      }
+      // shown === stalePrefix: 새로 친 정상 입력인지 잔존 조각인지 구분한다.
+      // 같은 발음이 연달아 나온 카드(し → シ, 둘 다 "시")에서 새로 입력한 "시"는 통과시키고,
+      // 리셋 직후 600ms 안에 사용자 조합 없이 되돌아온 "고"는 잔존으로 본다.
+      if (staleTypedFresh || staleSawEmpty || age >= STALE_EQUAL_TRUST_MS) {
+        return { text: shown, stripped: false, staleOnly: false };
+      }
+      return { text: "", stripped: true, staleOnly: true };
+    }
+
+    // 조합 중이 아닐 때 입력칸 표시값에서도 잔존 접두어를 떼어 낸다.
+    // (조합 중 값을 건드리면 iOS가 조합을 깨뜨릴 수 있어 판정에서만 떼고, 표시는 다음 리셋에서 정리)
+    function stripStaleFromDisplay() {
+      if (!stalePrefix) return;
+      const shown = answerInput.value.normalize("NFC");
+      if (shown.startsWith(stalePrefix)) {
+        suppressAnswerInput = true;
+        answerInput.value = shown.slice(stalePrefix.length);
+        suppressAnswerInput = false;
+      }
+    }
+
+    // 강제 리셋: readOnly로 잠가 조합을 확정시키고, blur로 실제로 끊은 뒤 값을 비운다.
+    // 다시 포커스는 같은 틱이 아니라 REFOCUS_DELAY_MS(30ms) 뒤에 따로 잡는다.
     function flushComposition(refocus) {
+      cancelRefocus();
       lastFlushedText = answerInput.value;
       lastFlushTime = Date.now();
       suppressAnswerInput = true;
       imeComposing = false;
-      answerInput.blur();           // blur가 진행 중인 조합을 확정하고 끝냄 (compositionend)
-      answerInput.value = "";       // blur 시점에 확정된 이전 글자까지 비움
-      if (refocus) answerInput.focus(); // 같은 입력 처리 안이라 키보드 유지
+      answerInput.readOnly = true;   // iOS WebKit이 진행 중인 marked text 조합을 확정하도록 잠시 잠금
+      answerInput.value = "";        // 잠긴 동안 이전 글자까지 비움
+      answerInput.readOnly = false;
+      answerInput.blur();            // 같은 틱 focus()는 WebKit이 상쇄하므로 여기서는 끊기만 한다
+      answerInput.value = "";        // blur가 조합을 확정하며 되돌려 놓은 이전 글자까지 다시 비움
       suppressAnswerInput = false;
+      if (refocus) scheduleRefocus();
     }
 
-    function clearAnswerInput(refocus) {
-      if (imeComposing) flushComposition(refocus);
-      else answerInput.value = "";
+    function clearAnswerInput(refocus, force = false) {
+      // 카드 전환처럼 키보드 조합 버퍼까지 확실히 비워야 할 때는 force=true로 강제 리셋한다.
+      if (force || imeComposing || answerInput.value !== "") {
+        flushComposition(refocus);
+      } else if (refocus && document.activeElement !== answerInput) {
+        scheduleRefocus();
+      }
       requestAnimationFrame(() => {
-        if (!imeComposing && answerInput.value !== "") answerInput.value = "";
+        // reset 직후 늦게 확정된 이전 글자가 다시 찍히면 한 번 더 비운다.
+        if (!suppressAnswerInput && !imeComposing && answerInput.value !== "") {
+          suppressAnswerInput = true;
+          answerInput.value = "";
+          suppressAnswerInput = false;
+        }
       });
+    }
+
+    // input / compositionend / 채점에서 공통으로 쓰는 처리.
+    function processAnswerValue(shown, composing) {
+      const now = Date.now();
+      // reset 직후 IME가 방금 비운 글자를 늦게 확정해 되돌려 보내는 이벤트는 새 입력이 아니다.
+      // 단, 사용자가 새 조합(compositionstart)을 시작했다면 실제 입력이므로 막지 않는다.
+      const freshTyping = composing || Boolean(stalePrefix && staleTypedFresh);
+      if (shown && !freshTyping && now - lastFlushTime < LATE_FLUSH_WINDOW_MS) {
+        const flushed = normalizeAnswer(lastFlushedText);
+        if (flushed && shown === flushed) {
+          suppressAnswerInput = true;
+          answerInput.value = "";
+          suppressAnswerInput = false;
+          return;
+        }
+      }
+      const view = resolveEffectiveAnswer(shown, now);
+      if (view.staleOnly) {
+        // 직전 정답이 키보드 조합 버퍼에 남아 되돌아온 것: 새 입력이 아니므로 지우고 무시
+        suppressAnswerInput = true;
+        answerInput.value = "";
+        suppressAnswerInput = false;
+        return;
+      }
+      let raw = view.text;
+      if (view.stripped) {
+        if (!composing) {
+          stripStaleFromDisplay();
+          staleConsumed = true; // 표시값에서도 떼어냈으므로 잔존 접두어 소비 완료
+        }
+        if (!raw) return;
+      }
+      if (!raw) return;
+      clearTimeout(autoAdvanceTimer);
+      autoAdvanceTimer = null;
+
+      const cur = state.deck[state.index];
+      const idx = state.index;
+      if (!cur || !cur.accept.includes(raw)) return;
+      // 조합 중 정답이면 타이머로 미루지 않고 지금(입력 이벤트 처리 중 = 사용자 입력 흐름)
+      // 조합을 끝내고 입력칸을 비운다. 타이머에서 blur/focus하면 iOS가 키보드를 내린다.
+      const wasComposing = composing || imeComposing;
+      pendingFlushText = normalizeAnswer(answerInput.value) || raw;
+      if (wasComposing) flushComposition(true);
+      autoAdvanceTimer = setTimeout(() => {
+        autoAdvanceTimer = null;
+        if (state.locked || state.index !== idx) return;
+        const latest = normalizeAnswer(answerInput.value);
+        const stillMatch = latest === "" || latest === raw || cur.accept.includes(latest);
+        if (stillMatch) triggerCorrect(cur, pendingFlushText);
+      }, 120);
     }
 
     answerInput.addEventListener("compositionstart", () => {
       imeComposing = true;
+      if (stalePrefix && !staleConsumed) staleTypedFresh = true;
     });
 
     answerInput.addEventListener("compositionend", () => {
       imeComposing = false;
-      // 우리가 blur()로 조합을 끊을 때 확정된 이전 글자가 늦게 찍히는 경우 제거
-      if (Date.now() - lastFlushTime < 150 && answerInput.value === lastFlushedText) {
+      if (suppressAnswerInput) {
+        // reset(blur) 중 확정된 이전 글자는 여기서 바로 비운다.
         answerInput.value = "";
+        return;
       }
+      if (state.locked || state.mode !== "read") return;
+      const shown = normalizeAnswer(answerInput.value);
+      // iOS는 compositionend 뒤 input 이벤트 없이 값이 바뀌기도 하므로 같은 처리흐름을 한 번 더 탄다.
+      if (shown) processAnswerValue(shown, false);
     });
 
     answerInput.addEventListener("blur", () => {
       imeComposing = false;
     });
 
-    function triggerCorrect(cur) {
+    function triggerCorrect(cur, bufferedText) {
       if (state.locked) return;
       state.locked = true;
       clearTimeout(autoAdvanceTimer);
+
       state.attemptsCount += 1;
 
       if (!state.hintUsed) {
@@ -2698,9 +2874,11 @@
       kanaFeedback.className = "kana-sub ok";
       kanaFeedback.textContent = `${cur.ko} (${cur.ro})`;
 
-      // 조합이 남아 있으면 blur로 끊고 비운 뒤 포커스 유지
-      clearAnswerInput(true);
-      answerInput.focus();
+      // 다음 카드에서 키보드 버퍼에 남아 있을 수 있는 직전 정답 글자를 잔존 접두어로 기록
+      setStalePrefix(bufferedText || answerInput.value);
+
+      // 조합이 남아 있으면 강제 리셋으로 끊고 비운 뒤, 포커스는 30ms 뒤에 다시 잡는다
+      clearAnswerInput(true, true);
 
       setTimeout(() => {
         state.index += 1;
@@ -2710,7 +2888,22 @@
 
     function checkAnswer() {
       if (state.locked) return;
-      const raw = normalizeAnswer(answerInput.value);
+      const now = Date.now();
+      const shown = normalizeAnswer(answerInput.value);
+      const view = resolveEffectiveAnswer(shown, now);
+      if (view.staleOnly) {
+        // 직전 정답 잔존 조각만 남은 상태: 틀림 처리하지 않고 입력칸만 비운다.
+        suppressAnswerInput = true;
+        answerInput.value = "";
+        suppressAnswerInput = false;
+        answerInput.focus();
+        return;
+      }
+      let raw = view.text;
+      if (view.stripped) {
+        staleConsumed = true;
+        stripStaleFromDisplay();
+      }
       if (!raw) {
         answerInput.focus();
         return;
@@ -2721,7 +2914,7 @@
       const isCorrect = validSet.has(raw);
 
       if (isCorrect) {
-        triggerCorrect(cur);
+        triggerCorrect(cur, normalizeAnswer(answerInput.value) || raw);
       } else {
         state.attemptsCount += 1;
         state.streak = 0;
@@ -2739,9 +2932,8 @@
         void flashcard.offsetWidth;
         flashcard.classList.add("shake");
 
-        // 조합이 남아 있으면 blur로 끊고 비운 뒤 포커스 유지 (iOS 한글 조합 잔존 방지)
-        clearAnswerInput(true);
-        answerInput.focus();
+        // 조합이 남아 있으면 강제 리셋으로 끊고 비운 뒤, 포커스는 30ms 뒤에 다시 잡는다
+        clearAnswerInput(true, true);
         syncControlsUI();
       }
     }
@@ -2749,31 +2941,13 @@
     answerInput.addEventListener("input", (e) => {
       if (suppressAnswerInput) return;
       if (state.locked || state.mode !== "read") return;
-      const raw = normalizeAnswer(answerInput.value);
-      // blur로 조합을 끊은 직후 IME가 이전 글자를 늦게 확정해 되돌려 보내는 input 이벤트는
-      // 새 입력이 아니므로 지우고 무시한다 (대기 중인 정답 확정 타이머도 그대로 둔다).
-      if (raw && Date.now() - lastFlushTime < 150 && raw === normalizeAnswer(lastFlushedText)) {
-        answerInput.value = "";
+      const shown = normalizeAnswer(answerInput.value);
+      // 빈 값은 대기 중인 확정을 취소하지 않는다 (조합을 비운 직후 빈 input 이벤트가 올 수 있음)
+      if (!shown) {
+        resolveEffectiveAnswer("", Date.now()); // 사용자가 직접 비운 경우 잔존 접두어 해제
         return;
       }
-      // 빈 값은 대기 중인 확정을 취소하지 않는다 (조합을 비운 직후 빈 input 이벤트가 올 수 있음)
-      if (!raw) return;
-      clearTimeout(autoAdvanceTimer);
-
-      const cur = state.deck[state.index];
-      const idx = state.index;
-      if (cur.accept.includes(raw)) {
-        // 조합 중 정답이면 타이머로 미루지 않고 지금(입력 이벤트 처리 중 = 사용자 입력 흐름)
-        // 조합을 끝내고 입력칸을 비운다. 타이머에서 blur/focus하면 iOS가 키보드를 내린다.
-        const wasComposing = imeComposing || e.isComposing;
-        if (wasComposing) flushComposition(true);
-        autoAdvanceTimer = setTimeout(() => {
-          if (state.locked || state.index !== idx) return;
-          const latest = normalizeAnswer(answerInput.value);
-          const stillMatch = wasComposing ? (latest === "" || cur.accept.includes(latest)) : cur.accept.includes(latest);
-          if (stillMatch) triggerCorrect(cur);
-        }, 120);
-      }
+      processAnswerValue(shown, Boolean(e && e.isComposing));
     });
 
     submitBtn.addEventListener("pointerdown", (e) => e.preventDefault());
@@ -2811,6 +2985,7 @@
 
       state.lastPassedInfo = `방금 글자 ${cur.char} = "${cur.ko}" (${cur.ro})`;
       state.index += 1;
+      clearStalePrefix();
       syncControlsUI();
       renderCard(false);
     });
@@ -2821,6 +2996,7 @@
       const cur = state.deck[state.index];
       state.lastPassedInfo = `처음 보는 글자 ${cur.char} = "${cur.ko}" (${cur.ro}) · 틀림 처리 안 함`;
       state.index += 1;
+      clearStalePrefix();
       renderCard(false);
     });
 
