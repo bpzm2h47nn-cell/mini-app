@@ -2820,7 +2820,10 @@
       autoAdvanceTimer = setTimeout(() => {
         autoAdvanceTimer = null;
         if (state.locked || state.index !== idx) return;
-        const latest = normalizeAnswer(answerInput.value);
+        const latestShown = normalizeAnswer(answerInput.value);
+        // 조합 중에는 입력칸에 직전 카드의 잔존 접두어가 붙은 생값("이시" 등)이 남아 있을 수 있으니
+        // processAnswerValue와 같은 기준(resolveEffectiveAnswer)으로 떼어 낸 뒤 비교한다.
+        const latest = resolveEffectiveAnswer(latestShown, Date.now()).text;
         const stillMatch = latest === "" || latest === raw || cur.accept.includes(latest);
         if (stillMatch) triggerCorrect(cur, pendingFlushText);
       }, 120);
