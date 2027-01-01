@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="내 옷장" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)" />
+  <title>내 옷장</title>
+  <style>
+    :root {
+      --ground: #F6F7F9;
+      --card: #FFFFFF;
+      --fill: #F3F4F6;
+      --text: #111214;
+      --quiet: #6B7078;
+      --faint: #9AA0A8;
+      --key: #000000;
+      --on-key: #FFFFFF;
+      --red: #C62828;
+      --on-red: #FFFFFF;
+      --shadow-sheet: 0 8px 28px rgb(0 0 0 / .16);
+      --radius-card: 20px;
+      --radius-part: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #101114;
+        --card: #1B1D22;
+        --fill: rgb(255 255 255 / .07);
+        --text: #F4F5F7;
+        --quiet: #B6BAC4;
+        --faint: #7E8490;
+        --key: #F4F5F7;
+        --on-key: #111214;
+        --red: #F87171;
+        --on-red: #111214;
+        --shadow-sheet: 0 8px 28px rgb(0 0 0 / .5);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--ground);
+      color: var(--text);
+      font-family: Pretendard, system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      min-height: 100dvh;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    body.sheet-open {
+      overflow: hidden;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .glyph {
+      width: 20px;
+      height: 20px;
+      flex: none;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* App frame */
+    .app {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 100dvh;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 2px 0;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .title-wrap .title-icon {
+      width: 36px;
+      height: 36px;
+      color: var(--text);
+      flex: none;
+    }
+
+    .top-bar h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    .add-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 16px 0 12px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--key);
+      color: var(--on-key);
+      font-size: 14px;
+      font-weight: 700;
+      flex: none;
+      transition: transform 120ms ease-out, opacity 120ms ease-out;
+    }
+
+    .add-btn .glyph {
+      width: 18px;
+      height: 18px;
+    }
+
+    .add-btn:active {
+      transform: scale(.97);
+    }
+
+    /* Controls card */
+    .controls-card {
+      background: var(--card);
+      border-radius: var(--radius-card);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .search-field {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .search-glyph {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--quiet);
+      pointer-events: none;
+    }
+
+    .search-field input {
+      width: 100%;
+      height: 44px;
+      border: 0;
+      border-radius: var(--radius-part);
+      background: var(--fill);
+      padding: 0 12px 0 40px;
+      font-size: 16px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .search-field input::placeholder {
+      color: var(--faint);
+    }
+
+    .search-field input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .search-field input:focus {
+      outline: none;
+      box-shadow: inset 0 0 0 2px var(--key);
+    }
+
+    .sort-field {
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .sort-field select {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 44px;
+      border: 0;
+      border-radius: var(--radius-part);
+      background: var(--fill);
+      padding: 0 30px 0 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .sort-field select:focus {
+      outline: none;
+      box-shadow: inset 0 0 0 2px var(--key);
+    }
+
+    .sort-chevron {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--quiet);
+      pointer-events: none;
+    }
+
+    .cat-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+      margin: 0 -2px;
+      padding-left: 2px;
+      padding-right: 2px;
+    }
+
+    .cat-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-chip {
+      flex: none;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--fill);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: transform 120ms ease-out, background-color 120ms ease-out, color 120ms ease-out;
+    }
+
+    .cat-chip:active {
+      transform: scale(.97);
+    }
+
+    .cat-chip .count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--quiet);
+    }
+
+    .cat-chip.active {
+      background: var(--key);
+      color: var(--on-key);
+    }
+
+    .cat-chip.active .count {
+      color: var(--on-key);
+      opacity: .7;
+    }
+
+    /* List meta */
+    .list-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding: 0 4px;
+      font-size: 13px;
+      color: var(--quiet);
+    }
+
+    #resultCount {
+      color: var(--text);
+      font-weight: 700;
+      font-size: 15px;
+      flex: none;
+    }
+
+    #wearSummary {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    /* Grid & cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+
+    .item-card {
+      background: var(--card);
+      border-radius: var(--radius-card);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      text-align: left;
+      color: inherit;
+      border-radius: var(--radius-part);
+      transition: transform 120ms ease-out;
+    }
+
+    .item-main:active {
+      transform: scale(.98);
+    }
+
+    .photo {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--radius-part);
+      background: var(--fill);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo img.photo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo .photo-icon {
+      width: 64px;
+      height: 64px;
+      color: var(--faint);
+    }
+
+    .item-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      padding: 0 2px;
+    }
+
+    .item-name {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    .item-sub {
+      display: block;
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--quiet);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-color {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--quiet);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .item-color .color-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex: none;
+      box-shadow: inset 0 0 0 1px rgb(128 128 128 / .5);
+      vertical-align: -1px;
+    }
+
+    .item-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .wear-label {
+      font-size: 12.5px;
+      color: var(--quiet);
+      white-space: nowrap;
+    }
+
+    .wear-label strong {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .wear-btn {
+      border: 0;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--fill);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: transform 120ms ease-out, background-color 120ms ease-out;
+    }
+
+    .wear-btn:active {
+      transform: scale(.95);
+    }
+
+    /* Empty state */
+    .empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 36px 16px 20px;
+      text-align: center;
+    }
+
+    .empty .empty-icon {
+      width: 72px;
+      height: 72px;
+      color: var(--faint);
+    }
+
+    .empty-title {
+      margin: 4px 0 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .empty-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--quiet);
+    }
+
+    .empty-btn {
+      margin-top: 8px;
+      min-height: 44px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--key);
+      color: var(--on-key);
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 120ms ease-out;
+    }
+
+    .empty-btn:active {
+      transform: scale(.97);
+    }
+
+    /* Sheets */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgb(0 0 0 / .45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: fade-in 140ms ease-out;
+    }
+
+    .sheet {
+      background: var(--card);
+      color: var(--text);
+      width: 100%;
+      max-width: 560px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      border-radius: 24px 24px 0 0;
+      padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+      box-shadow: var(--shadow-sheet);
+      animation: sheet-up 180ms ease-out;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: var(--radius-part);
+      background: var(--fill);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      transition: transform 120ms ease-out;
+    }
+
+    .icon-btn:active {
+      transform: scale(.95);
+    }
+
+    /* Detail */
+    .detail-photo {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      background: var(--fill);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-photo img.detail-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .detail-photo .detail-icon {
+      width: 96px;
+      height: 96px;
+      color: var(--faint);
+    }
+
+    .detail-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .detail-cat {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--quiet);
+    }
+
+    .detail-name {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    .detail-meta {
+      margin: 0;
+      font-size: 14px;
+      color: var(--quiet);
+    }
+
+    .detail-info {
+      margin: 4px 0 0;
+      padding: 14px;
+      border-radius: var(--radius-part);
+      background: var(--fill);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .info-row dt {
+      flex: 0 0 64px;
+      font-size: 13px;
+      color: var(--quiet);
+      padding-top: 1px;
+    }
+
+    .info-row dd {
+      margin: 0;
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 14.5px;
+      white-space: pre-wrap;
+    }
+
+    .info-row dd .swatch {
+      margin-right: 6px;
+      vertical-align: 0;
+    }
+
+    .info-empty {
+      color: var(--faint);
+    }
+
+    .wear-panel {
+      margin-top: 2px;
+      padding: 12px 14px;
+      border-radius: var(--radius-part);
+      background: var(--fill);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .wear-panel-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .wear-panel-label {
+      font-size: 12.5px;
+      color: var(--quiet);
+    }
+
+    .wear-panel-count {
+      font-size: 15px;
+      color: var(--quiet);
+    }
+
+    .wear-panel-count strong {
+      font-size: 30px;
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-right: 2px;
+    }
+
+    .wear-add-btn {
+      border: 0;
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 14px;
+      background: var(--key);
+      color: var(--on-key);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex: none;
+      transition: transform 120ms ease-out;
+    }
+
+    .wear-add-btn:active {
+      transform: scale(.96);
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .detail-actions .btn {
+      flex: 1 1 0;
+    }
+
+    .detail-confirm {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+      padding: 12px;
+      border-radius: var(--radius-part);
+      background: var(--fill);
+    }
+
+    .confirm-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .confirm-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .confirm-btns .btn {
+      flex: 1 1 0;
+    }
+
+    .detail-confirm .btn-fill {
+      background: var(--card);
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 48px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: var(--radius-part);
+      font-size: 14.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      transition: transform 120ms ease-out, opacity 120ms ease-out;
+    }
+
+    .btn:active {
+      transform: scale(.97);
+    }
+
+    .btn-key {
+      background: var(--key);
+      color: var(--on-key);
+    }
+
+    .btn-fill {
+      background: var(--fill);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: var(--on-red);
+    }
+
+    .btn-danger-quiet {
+      background: var(--fill);
+      color: var(--red);
+    }
+
+    /* Form */
+    #itemForm {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .photo-row {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .photo-preview {
+      width: 104px;
+      flex: none;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--radius-part);
+      background: var(--fill);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-preview img.preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-preview .preview-icon {
+      width: 52px;
+      height: 52px;
+      color: var(--faint);
+    }
+
+    .photo-side {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      justify-content: center;
+      align-items: flex-start;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .photo-pick {
+      width: 100%;
+      max-width: 220px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    .photo-side .btn {
+      min-height: 44px;
+    }
+
+    .photo-hint {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--quiet);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .field-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--quiet);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .opt {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--faint);
+    }
+
+    .req {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--red);
+    }
+
+    .text-field {
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: var(--radius-part);
+      background: var(--fill);
+      color: var(--text);
+      padding: 0 14px;
+      font-size: 16px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .text-field::placeholder {
+      color: var(--faint);
+    }
+
+    .text-field:focus {
+      outline: none;
+      box-shadow: inset 0 0 0 2px var(--key);
+    }
+
+    .text-area {
+      padding: 12px 14px;
+      min-height: 88px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .size-row {
+      margin-top: -6px;
+    }
+
+    .form-chip {
+      min-height: 44px;
+      min-width: 44px;
+      justify-content: center;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--fill);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 120ms ease-out, background-color 120ms ease-out, color 120ms ease-out;
+    }
+
+    .form-chip:active {
+      transform: scale(.97);
+    }
+
+    .form-chip.selected {
+      background: var(--key);
+      color: var(--on-key);
+    }
+
+    .form-chip .glyph {
+      width: 16px;
+      height: 16px;
+    }
+
+    .swatch-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+      gap: 2px;
+      justify-items: center;
+      margin-top: 2px;
+    }
+
+    .swatch-btn {
+      width: 44px;
+      height: 44px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: transform 120ms ease-out;
+    }
+
+    .swatch-btn:active {
+      transform: scale(.92);
+    }
+
+    .swatch-btn .dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1px rgb(128 128 128 / .38);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: box-shadow 120ms ease-out;
+    }
+
+    .swatch-btn .glyph {
+      width: 16px;
+      height: 16px;
+    }
+
+    .swatch-btn.selected .dot {
+      box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--key);
+    }
+
+    .form-error {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--red);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .form-actions .btn {
+      flex: 1 1 0;
+      min-height: 52px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(92px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 140;
+      background: var(--text);
+      color: var(--ground);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-sheet);
+      white-space: nowrap;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      animation: toast-in 160ms ease-out;
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes sheet-up {
+      from { transform: translateY(24px); opacity: .6; }
+      to { transform: none; opacity: 1; }
+    }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translate(-50%, 6px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    @keyframes bump {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.25); }
+      100% { transform: scale(1); }
+    }
+
+    .bump {
+      display: inline-block;
+      animation: bump 260ms ease-out;
+    }
+
+    @media (min-width: 700px) {
+      .app {
+        padding-left: 24px;
+        padding-right: 24px;
+        gap: 16px;
+      }
+
+      .top-bar h1 {
+        font-size: 26px;
+      }
+
+      .overlay {
+        align-items: center;
+        padding: 24px;
+      }
+
+      .sheet {
+        border-radius: 24px;
+        max-height: 88dvh;
+        padding-bottom: 20px;
+        animation: sheet-pop 160ms ease-out;
+      }
+
+      @keyframes sheet-pop {
+        from { transform: translateY(10px) scale(.98); opacity: .6; }
+        to { transform: none; opacity: 1; }
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="glyph-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14"/>
+      <path d="M12 5v14"/>
+    </symbol>
+    <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18"/>
+      <path d="m6 6 12 12"/>
+    </symbol>
+    <symbol id="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5"/>
+    </symbol>
+    <symbol id="glyph-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="glyph-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/>
+      <path d="m21 21-4.3-4.3"/>
+    </symbol>
+    <symbol id="glyph-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>
+      <path d="m15 5 4 4"/>
+    </symbol>
+    <symbol id="glyph-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 6h18"/>
+      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+    </symbol>
+    <symbol id="glyph-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+      <circle cx="12" cy="13" r="3"/>
+    </symbol>
+    <symbol id="glyph-hanger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 9.5V7.5a2.2 2.2 0 1 1 2.2-2.2"/>
+      <path d="M12 9.5 4 17.2h16z"/>
+    </symbol>
+    <symbol id="glyph-cat-outer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 3.5 4.5 5.5 3 10.5l3 1v9h12v-9l3-1-1.5-5L15 3.5"/>
+      <path d="M9 3.5 12 6.5l3-3"/>
+      <path d="M12 6.5v14"/>
+    </symbol>
+    <symbol id="glyph-cat-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8.5 4 4.5 5.8 3 10.5l3.2 1 1.3-1v10h9v-10l1.3 1 3.2-1-1.5-4.7L15.5 4"/>
+      <path d="M8.5 4a3.5 3.5 0 0 0 7 0"/>
+    </symbol>
+    <symbol id="glyph-cat-bottom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6.5 3.5h11L19 20.5h-4.2L12 10.5 9.2 20.5H5z"/>
+    </symbol>
+    <symbol id="glyph-cat-shoes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 18.5v-6l5-.7 3.6-3c.6-.5 1.5-.4 2 .3l1.3 1.8 4.3 2 1.7.4c.6.1 1 .7 1 1.3v3.9z"/>
+      <path d="M3.4 15.8h17.4"/>
+      <path d="M10.5 11.5l1.4 1.4M12.6 10.2l1.4 1.4"/>
+    </symbol>
+    <symbol id="glyph-cat-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5.2 8.5h13.6l1.4 9.8a2 2 0 0 1-2 2.3H5.8a2 2 0 0 1-2-2.3z"/>
+      <path d="M9 8.5V7.2a3 3 0 0 1 6 0v1.3"/>
+    </symbol>
+  </svg>
+
+  <main class="app">
+    <header class="top-bar">
+      <div class="title-wrap">
+        <svg class="title-icon" aria-hidden="true"><use href="#glyph-hanger"></use></svg>
+        <h1>내 옷장</h1>
+      </div>
+      <button type="button" class="add-btn" id="addBtn">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+        <span>옷 추가</span>
+      </button>
+    </header>
+
+    <section class="controls-card" aria-label="옷 찾기">
+      <div class="search-row">
+        <div class="search-field">
+          <svg class="glyph search-glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+          <input type="search" id="searchInput" placeholder="이름, 브랜드, 색상 검색" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="옷 검색" />
+        </div>
+        <div class="sort-field">
+          <select id="sortSelect" aria-label="정렬 기준">
+            <option value="recent">최근 추가순</option>
+            <option value="name">이름순</option>
+            <option value="wearDesc">많이 입은 순</option>
+            <option value="wearAsc">적게 입은 순</option>
+          </select>
+          <svg class="glyph sort-chevron" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+        </div>
+      </div>
+      <div class="cat-row" id="catRow" role="tablist" aria-label="카테고리"></div>
+    </section>
+
+    <div class="list-meta">
+      <span id="resultCount">0벌</span>
+      <span id="wearSummary"></span>
+    </div>
+
+    <section class="grid" id="grid" aria-live="polite"></section>
+
+    <section class="empty" id="empty" hidden>
+      <svg class="empty-icon" aria-hidden="true"><use href="#glyph-hanger"></use></svg>
+      <p class="empty-title" id="emptyTitle">아직 등록된 옷이 없음</p>
+      <p class="empty-sub" id="emptySub">사진 찍거나 앨범에서 추가함</p>
+      <button type="button" class="empty-btn" id="emptyBtn">옷 추가</button>
+    </section>
+  </main>
+
+  <!-- Detail sheet -->
+  <div class="overlay" id="detailOverlay" hidden>
+    <section class="sheet detail-sheet" role="dialog" aria-modal="true" aria-labelledby="detailHeading">
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="detailHeading">옷 정보</h2>
+        <button type="button" class="icon-btn" id="detailCloseBtn" aria-label="닫기">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+        </button>
+      </div>
+      <div class="detail-photo" id="detailPhoto"></div>
+      <div class="detail-body">
+        <p class="detail-cat" id="detailCat">상의</p>
+        <h3 class="detail-name" id="detailName">이름</h3>
+        <p class="detail-meta" id="detailMeta"></p>
+        <dl class="detail-info" id="detailInfo"></dl>
+        <div class="wear-panel">
+          <div class="wear-panel-text">
+            <span class="wear-panel-label">입은 횟수</span>
+            <span class="wear-panel-count"><strong id="detailWearNum">0</strong>회</span>
+          </div>
+          <button type="button" class="wear-add-btn" id="detailWearBtn">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+            <span>1회 입기</span>
+          </button>
+        </div>
+        <div class="detail-actions" id="detailActions">
+          <button type="button" class="btn btn-fill" id="detailEditBtn">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-pencil"></use></svg>
+            <span>수정</span>
+          </button>
+          <button type="button" class="btn btn-danger-quiet" id="detailDeleteBtn">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg>
+            <span>삭제</span>
+          </button>
+        </div>
+        <div class="detail-confirm" id="detailConfirm" hidden>
+          <span class="confirm-text">이 옷을 삭제함?</span>
+          <div class="confirm-btns">
+            <button type="button" class="btn btn-fill" id="detailCancelDeleteBtn">취소</button>
+            <button type="button" class="btn btn-danger" id="detailConfirmDeleteBtn">삭제</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Form sheet -->
+  <div class="overlay" id="formOverlay" hidden>
+    <section class="sheet form-sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="formTitle">옷 추가</h2>
+        <button type="button" class="icon-btn" id="formCloseBtn" aria-label="닫기">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+        </button>
+      </div>
+      <form id="itemForm" novalidate>
+        <div class="photo-row">
+          <div class="photo-preview" id="formPhotoPreview"></div>
+          <div class="photo-side">
+            <label class="btn btn-fill photo-pick" for="formPhotoInput">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-camera"></use></svg>
+              <span id="photoPickLabel">사진 선택</span>
+            </label>
+            <input type="file" id="formPhotoInput" class="sr-only" accept="image/*" />
+            <button type="button" class="btn btn-danger-quiet" id="formPhotoRemoveBtn" hidden>사진 제거</button>
+            <p class="photo-hint" id="photoHint">사진첩 선택 또는 바로 촬영</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="nameInput">이름 <span class="req">필수</span></label>
+          <input type="text" id="nameInput" class="text-field" placeholder="예: 흰색 셔츠" maxlength="60" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="formCatLabel">카테고리</span>
+          <div class="chip-row" id="formCatRow" role="radiogroup" aria-labelledby="formCatLabel"></div>
+        </div>
+
+        <div class="field-two">
+          <div class="field">
+            <label class="field-label" for="brandInput">브랜드 <span class="opt">선택</span></label>
+            <input type="text" id="brandInput" class="text-field" placeholder="예: 브랜드명" maxlength="40" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="sizeInput">사이즈 <span class="opt">선택</span></label>
+            <input type="text" id="sizeInput" class="text-field" placeholder="XS~FREE" maxlength="16" autocomplete="off" />
+          </div>
+        </div>
+        <div class="chip-row size-row" id="sizeChipRow" aria-label="자주 쓰는 사이즈"></div>
+
+        <div class="field">
+          <label class="field-label" for="colorNameInput">색상 이름 <span class="opt">선택</span></label>
+          <input type="text" id="colorNameInput" class="text-field" placeholder="예: 오트밀" maxlength="20" autocomplete="off" />
+          <div class="swatch-row" id="swatchRow" role="group" aria-label="컬러칩"></div>
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="seasonLabel">계절 <span class="opt">여러 개 선택</span></span>
+          <div class="chip-row" id="formSeasonRow" role="group" aria-labelledby="seasonLabel"></div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="memoInput">메모 <span class="opt">선택</span></label>
+          <textarea id="memoInput" class="text-field text-area" rows="3" placeholder="어울리는 옷, 세탁 방법 등" maxlength="300"></textarea>
+        </div>
+
+        <p class="form-error" id="formError" role="alert" hidden></p>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-fill" id="formCancelBtn">취소</button>
+          <button type="submit" class="btn btn-key" id="formSaveBtn">저장</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var CATEGORIES = ['아우터', '상의', '하의', '신발', '잡화'];
+      var CATEGORY_ICON = {
+        '아우터': 'glyph-cat-outer',
+        '상의': 'glyph-cat-top',
+        '하의': 'glyph-cat-bottom',
+        '신발': 'glyph-cat-shoes',
+        '잡화': 'glyph-cat-bag'
+      };
+      var SEASONS = ['봄·가을', '여름', '겨울'];
+      var SIZES = ['XS', 'S', 'M', 'L', 'XL', 'FREE'];
+      var COLOR_PRESETS = [
+        { name: '검정', hex: '#1F2023' },
+        { name: '차콜', hex: '#4A4D52' },
+        { name: '회색', hex: '#9AA0A8' },
+        { name: '흰색', hex: '#F4F4F2' },
+        { name: '아이보리', hex: '#EFE8D8' },
+        { name: '베이지', hex: '#D6C4A8' },
+        { name: '브라운', hex: '#7B5B43' },
+        { name: '네이비', hex: '#28324E' },
+        { name: '블루', hex: '#3F6FB0' },
+        { name: '스카이', hex: '#8FC1E8' },
+        { name: '그린', hex: '#4E7A58' },
+        { name: '카키', hex: '#8B8459' },
+        { name: '레드', hex: '#C54848' },
+        { name: '핑크', hex: '#E5A7B3' },
+        { name: '옐로', hex: '#E7C65A' },
+        { name: '퍼플', hex: '#7D65AA' }
+      ];
+      var KEY_ITEM = 'closet_item_';
+      var KEY_WEAR = 'closet_wear_';
+      var SVG_NS = 'http://www.w3.org/2000/svg';
+
+      var state = {
+        items: [],
+        wear: {},
+        filter: '전체',
+        query: '',
+        sort: 'recent',
+        detailId: null,
+        editingId: null,
+        draft: null,
+        toastTimer: null
+      };
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      var addBtn = $('addBtn');
+      var searchInput = $('searchInput');
+      var sortSelect = $('sortSelect');
+      var catRow = $('catRow');
+      var resultCount = $('resultCount');
+      var wearSummary = $('wearSummary');
+      var grid = $('grid');
+      var empty = $('empty');
+      var emptyTitle = $('emptyTitle');
+      var emptySub = $('emptySub');
+      var emptyBtn = $('emptyBtn');
+
+      var detailOverlay = $('detailOverlay');
+      var detailCloseBtn = $('detailCloseBtn');
+      var detailPhoto = $('detailPhoto');
+      var detailCat = $('detailCat');
+      var detailName = $('detailName');
+      var detailMeta = $('detailMeta');
+      var detailInfo = $('detailInfo');
+      var detailWearNum = $('detailWearNum');
+      var detailWearBtn = $('detailWearBtn');
+      var detailActions = $('detailActions');
+      var detailEditBtn = $('detailEditBtn');
+      var detailDeleteBtn = $('detailDeleteBtn');
+      var detailConfirm = $('detailConfirm');
+      var detailCancelDeleteBtn = $('detailCancelDeleteBtn');
+      var detailConfirmDeleteBtn = $('detailConfirmDeleteBtn');
+
+      var formOverlay = $('formOverlay');
+      var formTitle = $('formTitle');
+      var formCloseBtn = $('formCloseBtn');
+      var itemForm = $('itemForm');
+      var formCancelBtn = $('formCancelBtn');
+      var formSaveBtn = $('formSaveBtn');
+      var formError = $('formError');
+      var formPhotoPreview = $('formPhotoPreview');
+      var formPhotoInput = $('formPhotoInput');
+      var photoPickLabel = $('photoPickLabel');
+      var formPhotoRemoveBtn = $('formPhotoRemoveBtn');
+      var photoHint = $('photoHint');
+      var nameInput = $('nameInput');
+      var formCatRow = $('formCatRow');
+      var brandInput = $('brandInput');
+      var sizeInput = $('sizeInput');
+      var sizeChipRow = $('sizeChipRow');
+      var colorNameInput = $('colorNameInput');
+      var swatchRow = $('swatchRow');
+      var formSeasonRow = $('formSeasonRow');
+      var memoInput = $('memoInput');
+      var toast = $('toast');
+
+      /* ---------- utils ---------- */
+
+      function glyph(name) {
+        var svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('class', 'glyph');
+        svg.setAttribute('aria-hidden', 'true');
+        var use = document.createElementNS(SVG_NS, 'use');
+        use.setAttribute('href', '#glyph-' + name);
+        svg.appendChild(use);
+        return svg;
+      }
+
+      function categoryIcon(category, className) {
+        var svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('class', className);
+        svg.setAttribute('aria-hidden', 'true');
+        var use = document.createElementNS(SVG_NS, 'use');
+        use.setAttribute('href', '#' + (CATEGORY_ICON[category] || CATEGORY_ICON['상의']));
+        svg.appendChild(use);
+        return svg;
+      }
+
+      function hexLuminance(hex) {
+        if (typeof hex !== 'string') return 0;
+        var h = hex.trim();
+        if (h.charAt(0) === '#') h = h.slice(1);
+        if (h.length === 3) {
+          h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+        }
+        if (!/^[0-9a-fA-F]{6}$/.test(h)) return 0;
+        var r = parseInt(h.slice(0, 2), 16) / 255;
+        var g = parseInt(h.slice(2, 4), 16) / 255;
+        var b = parseInt(h.slice(4, 6), 16) / 255;
+        function lin(c) {
+          return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        }
+        return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+      }
+
+      function contrastText(hex) {
+        return hexLuminance(hex) > 0.4 ? '#111214' : '#FFFFFF';
+      }
+
+      function isPresetColorName(name) {
+        for (var i = 0; i < COLOR_PRESETS.length; i++) {
+          if (COLOR_PRESETS[i].name === name) return true;
+        }
+        return false;
+      }
+
+      function presetHexByName(name) {
+        for (var i = 0; i < COLOR_PRESETS.length; i++) {
+          if (COLOR_PRESETS[i].name === name) return COLOR_PRESETS[i].hex;
+        }
+        return '';
+      }
+
+      /* ---------- storage ---------- */
+
+      function normalizeItem(raw, keyId) {
+        if (!raw || typeof raw !== 'object') return null;
+        if (typeof raw.name !== 'string' || !raw.name.trim()) return null;
+        var cat = CATEGORIES.indexOf(raw.category) >= 0 ? raw.category : '상의';
+        var seasons = [];
+        if (Array.isArray(raw.seasons)) {
+          for (var i = 0; i < SEASONS.length; i++) {
+            if (raw.seasons.indexOf(SEASONS[i]) >= 0) seasons.push(SEASONS[i]);
+          }
+        }
+        var color = typeof raw.color === 'string' ? raw.color : '';
+        var colorHex = typeof raw.colorHex === 'string' ? raw.colorHex : '';
+        if (!colorHex && color) colorHex = presetHexByName(color);
+        var photo = (typeof raw.photo === 'string' && raw.photo.indexOf('data:image/') === 0) ? raw.photo : null;
+        return {
+          id: keyId,
+          name: raw.name.trim(),
+          category: cat,
+          brand: typeof raw.brand === 'string' ? raw.brand : '',
+          size: typeof raw.size === 'string' ? raw.size : '',
+          color: color,
+          colorHex: colorHex,
+          seasons: seasons,
+          memo: typeof raw.memo === 'string' ? raw.memo : '',
+          photo: photo,
+          createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : '',
+          updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : ''
+        };
+      }
+
+      function readAllItems() {
+        var items = [];
+        try {
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (!k || k.indexOf(KEY_ITEM) !== 0) continue;
+            var raw = null;
+            try {
+              raw = JSON.parse(localStorage.getItem(k) || 'null');
+            } catch (e) {
+              raw = null;
+            }
+            var item = normalizeItem(raw, k.slice(KEY_ITEM.length));
+            if (item) items.push(item);
+          }
+        } catch (err) {
+          /* ignore */
+        }
+        return items;
+      }
+
+      function readWear(id) {
+        try {
+          var n = parseInt(localStorage.getItem(KEY_WEAR + id) || '0', 10);
+          return (isFinite(n) && n > 0) ? n : 0;
+        } catch (err) {
+          return 0;
+        }
+      }
+
+      function makeId() {
+        return 'itm-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+      }
+
+      /* ---------- rendering ---------- */
+
+      function recentCmp(a, b) {
+        var c = String(b.createdAt).localeCompare(String(a.createdAt));
+        if (c !== 0) return c;
+        return String(b.updatedAt).localeCompare(String(a.updatedAt));
+      }
+
+      function visibleItems() {
+        var q = state.query.trim().toLowerCase();
+        var list = state.items.filter(function (it) {
+          if (state.filter !== '전체' && it.category !== state.filter) return false;
+          if (!q) return true;
+          var hay = [it.name, it.brand, it.color, it.memo, it.category].join(' ').toLowerCase();
+          return hay.indexOf(q) >= 0;
+        });
+        var sort = state.sort;
+        list.sort(function (a, b) {
+          if (sort === 'name') {
+            return a.name.localeCompare(b.name, 'ko') || recentCmp(a, b);
+          }
+          if (sort === 'wearDesc') {
+            return ((state.wear[b.id] || 0) - (state.wear[a.id] || 0)) || recentCmp(a, b);
+          }
+          if (sort === 'wearAsc') {
+            return ((state.wear[a.id] || 0) - (state.wear[b.id] || 0)) || recentCmp(a, b);
+          }
+          return recentCmp(a, b);
+        });
+        return list;
+      }
+
+      function renderCategoryChips() {
+        var counts = { '전체': state.items.length };
+        CATEGORIES.forEach(function (c) { counts[c] = 0; });
+        state.items.forEach(function (it) { counts[it.category] += 1; });
+
+        catRow.innerHTML = '';
+        ['전체'].concat(CATEGORIES).forEach(function (cat) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat-chip' + (state.filter === cat ? ' active' : '');
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', state.filter === cat ? 'true' : 'false');
+          btn.dataset.cat = cat;
+
+          var label = document.createElement('span');
+          label.textContent = cat;
+          var count = document.createElement('span');
+          count.className = 'count';
+          count.textContent = String(counts[cat]);
+          btn.appendChild(label);
+          btn.appendChild(count);
+
+          btn.addEventListener('click', function () {
+            if (state.filter === cat) return;
+            state.filter = cat;
+            renderCategoryChips();
+            renderGrid();
+          });
+          catRow.appendChild(btn);
+        });
+      }
+
+      function updateWearSummary() {
+        if (!state.items.length) {
+          wearSummary.textContent = '';
+          return;
+        }
+        var best = null;
+        var bestN = 0;
+        state.items.forEach(function (it) {
+          var n = state.wear[it.id] || 0;
+          if (n > bestN) {
+            bestN = n;
+            best = it;
+          }
+        });
+        if (best && bestN > 0) {
+          wearSummary.textContent = '최다 착용 · ' + best.name + ' ' + bestN + '회';
+        } else {
+          wearSummary.textContent = '아직 입은 기록 없음';
+        }
+      }
+
+      function buildCard(item) {
+        var card = document.createElement('article');
+        card.className = 'item-card';
+        card.dataset.id = item.id;
+
+        var main = document.createElement('button');
+        main.type = 'button';
+        main.className = 'item-main';
+        main.setAttribute('aria-label', item.name + ' 상세 보기');
+
+        var photo = document.createElement('span');
+        photo.className = 'photo';
+        if (item.photo) {
+          var pimg = document.createElement('img');
+          pimg.className = 'photo-img';
+          pimg.src = item.photo;
+          pimg.alt = '';
+          pimg.loading = 'lazy';
+          photo.appendChild(pimg);
+        } else {
+          photo.appendChild(categoryIcon(item.category, 'photo-icon'));
+        }
+        main.appendChild(photo);
+
+        var text = document.createElement('span');
+        text.className = 'item-text';
+        var name = document.createElement('span');
+        name.className = 'item-name';
+        name.textContent = item.name;
+        text.appendChild(name);
+
+        var subBits = [];
+        if (item.brand) subBits.push(item.brand);
+        if (item.size) subBits.push(item.size);
+        if (!subBits.length) subBits.push(item.category);
+        var sub = document.createElement('span');
+        sub.className = 'item-sub';
+        sub.textContent = subBits.join(' · ');
+        text.appendChild(sub);
+
+        if (item.color || item.colorHex) {
+          var colorLine = document.createElement('span');
+          colorLine.className = 'item-color';
+          if (item.colorHex) {
+            var sw = document.createElement('span');
+            sw.className = 'swatch';
+            sw.style.background = item.colorHex;
+            colorLine.appendChild(sw);
+          }
+          var cn = document.createElement('span');
+          cn.className = 'color-name';
+          cn.textContent = item.color || '색상';
+          colorLine.appendChild(cn);
+          text.appendChild(colorLine);
+        }
+        main.appendChild(text);
+
+        main.addEventListener('click', function () {
+          openDetail(item.id);
+        });
+        card.appendChild(main);
+
+        var foot = document.createElement('div');
+        foot.className = 'item-foot';
+        var wearLabel = document.createElement('span');
+        wearLabel.className = 'wear-label';
+        var wearStrong = document.createElement('strong');
+        wearStrong.textContent = String(state.wear[item.id] || 0);
+        wearLabel.appendChild(wearStrong);
+        wearLabel.appendChild(document.createTextNode('회 입음'));
+
+        var wearBtn = document.createElement('button');
+        wearBtn.type = 'button';
+        wearBtn.className = 'wear-btn';
+        wearBtn.textContent = '+1 입기';
+        wearBtn.setAttribute('aria-label', item.name + ' 1회 입기');
+        wearBtn.addEventListener('click', function () {
+          var next = incrementWear(item.id);
+          wearStrong.textContent = String(next);
+          wearStrong.classList.remove('bump');
+          void wearStrong.offsetWidth;
+          wearStrong.classList.add('bump');
+          updateWearSummary();
+          if (state.detailId === item.id) {
+            detailWearNum.textContent = String(next);
+            detailWearNum.classList.remove('bump');
+            void detailWearNum.offsetWidth;
+            detailWearNum.classList.add('bump');
+          }
+        });
+        foot.appendChild(wearLabel);
+        foot.appendChild(wearBtn);
+        card.appendChild(foot);
+        return card;
+      }
+
+      function renderGrid() {
+        var list = visibleItems();
+        grid.innerHTML = '';
+        resultCount.textContent = list.length + '벌';
+        updateWearSummary();
+
+        if (!list.length) {
+          grid.hidden = true;
+          empty.hidden = false;
+          if (!state.items.length) {
+            emptyTitle.textContent = '아직 등록된 옷이 없음';
+            emptySub.textContent = '사진 찍거나 앨범에서 추가함';
+            emptyBtn.textContent = '옷 추가';
+            emptyBtn.dataset.action = 'add';
+          } else {
+            emptyTitle.textContent = '조건에 맞는 옷 없음';
+            emptySub.textContent = '검색어나 카테고리 변경 필요';
+            emptyBtn.textContent = '전체 보기';
+            emptyBtn.dataset.action = 'reset';
+          }
+          return;
+        }
+        empty.hidden = true;
+        grid.hidden = false;
+        var frag = document.createDocumentFragment();
+        list.forEach(function (it) {
+          frag.appendChild(buildCard(it));
+        });
+        grid.appendChild(frag);
+      }
+
+      function renderAll() {
+        renderCategoryChips();
+        renderGrid();
+      }
+
+      function incrementWear(id) {
+        var next = (state.wear[id] || 0) + 1;
+        try {
+          localStorage.setItem(KEY_WEAR + id, String(next));
+          state.wear[id] = next;
+          return next;
+        } catch (err) {
+          showToast('저장공간 부족');
+          return state.wear[id] || 0;
+        }
+      }
+
+      /* ---------- overlays ---------- */
+
+      function openOverlay(el) {
+        el.hidden = false;
+        document.body.classList.add('sheet-open');
+      }
+
+      function closeOverlay(el) {
+        el.hidden = true;
+        if (detailOverlay.hidden && formOverlay.hidden) {
+          document.body.classList.remove('sheet-open');
+        }
+      }
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.hidden = false;
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(function () {
+          toast.hidden = true;
+        }, 1800);
+      }
+
+      /* ---------- detail ---------- */
+
+      function colorNode(item) {
+        if (!item.color && !item.colorHex) return null;
+        var frag = document.createDocumentFragment();
+        if (item.colorHex) {
+          var sw = document.createElement('span');
+          sw.className = 'swatch';
+          sw.style.background = item.colorHex;
+          frag.appendChild(sw);
+        }
+        if (item.color) {
+          frag.appendChild(document.createTextNode(item.color));
+        }
+        return frag;
+      }
+
+      function infoRow(label, value) {
+        var row = document.createElement('div');
+        row.className = 'info-row';
+        var dt = document.createElement('dt');
+        dt.textContent = label;
+        var dd = document.createElement('dd');
+        if (value === null || value === undefined || value === '') {
+          dd.textContent = '—';
+          dd.classList.add('info-empty');
+        } else if (typeof value === 'string') {
+          dd.textContent = value;
+        } else {
+          dd.appendChild(value);
+        }
+        row.appendChild(dt);
+        row.appendChild(dd);
+        return row;
+      }
+
+      function renderDetail(item) {
+        detailCat.textContent = item.category;
+        detailName.textContent = item.name;
+
+        var meta = [];
+        if (item.brand) meta.push(item.brand);
+        if (item.size) meta.push(item.size + ' 사이즈');
+        detailMeta.textContent = meta.join(' · ');
+        detailMeta.hidden = meta.length === 0;
+
+        detailPhoto.innerHTML = '';
+        if (item.photo) {
+          var img = document.createElement('img');
+          img.className = 'detail-img';
+          img.src = item.photo;
+          img.alt = '';
+          detailPhoto.appendChild(img);
+        } else {
+          detailPhoto.appendChild(categoryIcon(item.category, 'detail-icon'));
+        }
+
+        detailInfo.innerHTML = '';
+        detailInfo.appendChild(infoRow('색상', colorNode(item)));
+        detailInfo.appendChild(infoRow('계절', item.seasons.length ? item.seasons.join(' · ') : null));
+        detailInfo.appendChild(infoRow('메모', item.memo ? item.memo : null));
+
+        detailWearNum.textContent = String(state.wear[item.id] || 0);
+        detailActions.hidden = false;
+        detailConfirm.hidden = true;
+      }
+
+      function openDetail(id) {
+        var item = null;
+        for (var i = 0; i < state.items.length; i++) {
+          if (state.items[i].id === id) {
+            item = state.items[i];
+            break;
+          }
+        }
+        if (!item) return;
+        state.detailId = id;
+        renderDetail(item);
+        openOverlay(detailOverlay);
+        detailOverlay.querySelector('.sheet').scrollTop = 0;
+      }
+
+      function closeDetail() {
+        state.detailId = null;
+        closeOverlay(detailOverlay);
+      }
+
+      detailCloseBtn.addEventListener('click', closeDetail);
+      detailOverlay.addEventListener('click', function (e) {
+        if (e.target === detailOverlay) closeDetail();
+      });
+
+      detailWearBtn.addEventListener('click', function () {
+        if (!state.detailId) return;
+        var next = incrementWear(state.detailId);
+        detailWearNum.textContent = String(next);
+        detailWearNum.classList.remove('bump');
+        void detailWearNum.offsetWidth;
+        detailWearNum.classList.add('bump');
+
+        var cards = grid.querySelectorAll('.item-card');
+        for (var i = 0; i < cards.length; i++) {
+          if (cards[i].dataset.id === state.detailId) {
+            var s = cards[i].querySelector('.wear-label strong');
+            if (s) s.textContent = String(next);
+          }
+        }
+        updateWearSummary();
+      });
+
+      detailEditBtn.addEventListener('click', function () {
+        if (!state.detailId) return;
+        var item = null;
+        for (var i = 0; i < state.items.length; i++) {
+          if (state.items[i].id === state.detailId) {
+            item = state.items[i];
+            break;
+          }
+        }
+        if (!item) return;
+        openForm(item);
+      });
+
+      detailDeleteBtn.addEventListener('click', function () {
+        detailActions.hidden = true;
+        detailConfirm.hidden = false;
+        detailCancelDeleteBtn.focus();
+      });
+
+      detailCancelDeleteBtn.addEventListener('click', function () {
+        detailConfirm.hidden = true;
+        detailActions.hidden = false;
+        detailDeleteBtn.focus();
+      });
+
+      detailConfirmDeleteBtn.addEventListener('click', function () {
+        var id = state.detailId;
+        if (!id) return;
+        try {
+          localStorage.removeItem(KEY_ITEM + id);
+          localStorage.removeItem(KEY_WEAR + id);
+        } catch (err) {
+          /* ignore */
+        }
+        delete state.wear[id];
+        state.items = state.items.filter(function (it) { return it.id !== id; });
+        closeDetail();
+        renderAll();
+        showToast('삭제됨');
+      });
+
+      /* ---------- photo ---------- */
+
+      function compressImage(file) {
+        return new Promise(function (resolve, reject) {
+          var objectUrl = null;
+          try {
+            objectUrl = URL.createObjectURL(file);
+          } catch (e) {
+            objectUrl = null;
+          }
+          var img = new Image();
+          var settled = false;
+          function cleanup() {
+            if (objectUrl) {
+              try { URL.revokeObjectURL(objectUrl); } catch (e) {}
+            }
+          }
+          img.onload = function () {
+            if (settled) return;
+            settled = true;
+            try {
+              var MAX = 720;
+              var nw = img.naturalWidth || img.width;
+              var nh = img.naturalHeight || img.height;
+              if (!nw || !nh) {
+                cleanup();
+                reject(new Error('empty'));
+                return;
+              }
+              var scale = Math.min(1, MAX / Math.max(nw, nh));
+              var w = Math.max(1, Math.round(nw * scale));
+              var h = Math.max(1, Math.round(nh * scale));
+              var canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              var ctx = canvas.getContext('2d');
+              if (!ctx) {
+                cleanup();
+                reject(new Error('no ctx'));
+                return;
+              }
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              var dataUrl = canvas.toDataURL('image/jpeg', 0.76);
+              cleanup();
+              if (!dataUrl || dataUrl.indexOf('data:image/jpeg') !== 0) {
+                reject(new Error('encode'));
+                return;
+              }
+              resolve(dataUrl);
+            } catch (err) {
+              cleanup();
+              reject(err);
+            }
+          };
+          img.onerror = function () {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(new Error('load'));
+          };
+          if (objectUrl) {
+            img.src = objectUrl;
+          } else {
+            var reader = new FileReader();
+            reader.onload = function () { img.src = reader.result; };
+            reader.onerror = function () { reject(new Error('read')); };
+            reader.readAsDataURL(file);
+          }
+        });
+      }
+
+      formPhotoInput.addEventListener('change', function (e) {
+        var input = e.target;
+        var file = input.files && input.files[0];
+        if (!file || !state.draft) return;
+        var draftRef = state.draft;
+        photoHint.textContent = '사진 준비 중…';
+        formPhotoInput.disabled = true;
+        compressImage(file).then(function (dataUrl) {
+          if (state.draft !== draftRef || formOverlay.hidden) return;
+          state.draft.photo = dataUrl;
+          renderFormPhoto();
+          photoHint.textContent = '사진 준비 완료 · 저장 필요';
+        }).catch(function () {
+          if (state.draft !== draftRef || formOverlay.hidden) return;
+          photoHint.textContent = '사진을 읽지 못함, 다른 사진으로 다시 시도';
+        }).then(function () {
+          formPhotoInput.disabled = false;
+          input.value = '';
+        });
+      });
+
+      formPhotoRemoveBtn.addEventListener('click', function () {
+        if (!state.draft) return;
+        state.draft.photo = null;
+        renderFormPhoto();
+        photoHint.textContent = '사진첩 선택 또는 바로 촬영';
+      });
+
+      /* ---------- form ---------- */
+
+      function newDraft(item) {
+        if (item) {
+          return {
+            id: item.id,
+            name: item.name,
+            category: item.category,
+            brand: item.brand,
+            size: item.size,
+            color: item.color,
+            colorHex: item.colorHex,
+            seasons: item.seasons.slice(),
+            memo: item.memo,
+            photo: item.photo,
+            createdAt: item.createdAt
+          };
+        }
+        return {
+          id: null,
+          name: '',
+          category: state.filter !== '전체' ? state.filter : '상의',
+          brand: '',
+          size: '',
+          color: '',
+          colorHex: '',
+          seasons: [],
+          memo: '',
+          photo: null,
+          createdAt: null
+        };
+      }
+
+      function showFormError(msg) {
+        formError.textContent = msg;
+        formError.hidden = false;
+      }
+
+      function hideFormError() {
+        formError.hidden = true;
+        formError.textContent = '';
+      }
+
+      function openForm(item) {
+        state.editingId = item ? item.id : null;
+        state.draft = newDraft(item);
+        formTitle.textContent = item ? '옷 수정' : '옷 추가';
+        formSaveBtn.textContent = item ? '수정 저장' : '저장';
+        nameInput.value = state.draft.name;
+        brandInput.value = state.draft.brand;
+        sizeInput.value = state.draft.size;
+        colorNameInput.value = state.draft.color;
+        memoInput.value = state.draft.memo;
+        photoHint.textContent = '사진첩 선택 또는 바로 촬영';
+        formPhotoInput.disabled = false;
+        hideFormError();
+        renderFormPhoto();
+        renderFormCats();
+        renderSizeChips();
+        renderSwatches();
+        renderSeasonChips();
+        openOverlay(formOverlay);
+        formOverlay.querySelector('.sheet').scrollTop = 0;
+      }
+
+      function cancelForm() {
+        closeOverlay(formOverlay);
+        state.draft = null;
+        state.editingId = null;
+      }
+
+      function renderFormPhoto() {
+        var d = state.draft;
+        if (!d) return;
+        formPhotoPreview.innerHTML = '';
+        if (d.photo) {
+          var img = document.createElement('img');
+          img.className = 'preview-img';
+          img.src = d.photo;
+          img.alt = '선택한 옷 사진';
+          formPhotoPreview.appendChild(img);
+        } else {
+          formPhotoPreview.appendChild(categoryIcon(d.category, 'preview-icon'));
+        }
+        photoPickLabel.textContent = d.photo ? '사진 변경' : '사진 선택';
+        formPhotoRemoveBtn.hidden = !d.photo;
+      }
+
+      function renderFormCats() {
+        var d = state.draft;
+        formCatRow.innerHTML = '';
+        CATEGORIES.forEach(function (cat) {
+          var on = d.category === cat;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'form-chip' + (on ? ' selected' : '');
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', on ? 'true' : 'false');
+          if (on) btn.appendChild(glyph('check'));
+          var s = document.createElement('span');
+          s.textContent = cat;
+          btn.appendChild(s);
+          btn.addEventListener('click', function () {
+            if (state.draft.category === cat) return;
+            state.draft.category = cat;
+            renderFormCats();
+            renderFormPhoto();
+          });
+          formCatRow.appendChild(btn);
+        });
+      }
+
+      function renderSizeChips() {
+        var current = state.draft.size.trim().toUpperCase();
+        sizeChipRow.innerHTML = '';
+        SIZES.forEach(function (sz) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'form-chip' + (current === sz ? ' selected' : '');
+          btn.textContent = sz;
+          btn.setAttribute('aria-pressed', current === sz ? 'true' : 'false');
+          btn.addEventListener('click', function () {
+            var now = state.draft.size.trim().toUpperCase();
+            state.draft.size = (now === sz) ? '' : sz;
+            sizeInput.value = state.draft.size;
+            renderSizeChips();
+          });
+          sizeChipRow.appendChild(btn);
+        });
+      }
+
+      function renderSwatches() {
+        var d = state.draft;
+        swatchRow.innerHTML = '';
+        COLOR_PRESETS.forEach(function (p) {
+          var selected = !!d.colorHex && d.colorHex.toLowerCase() === p.hex.toLowerCase();
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'swatch-btn' + (selected ? ' selected' : '');
+          btn.setAttribute('aria-label', p.name);
+          btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+          btn.title = p.name;
+          var dot = document.createElement('span');
+          dot.className = 'dot';
+          dot.style.background = p.hex;
+          dot.style.color = selected ? contrastText(p.hex) : 'transparent';
+          dot.appendChild(glyph('check'));
+          btn.appendChild(dot);
+          btn.addEventListener('click', function () {
+            state.draft.colorHex = p.hex;
+            var curName = state.draft.color.trim();
+            if (!curName || isPresetColorName(curName)) {
+              state.draft.color = p.name;
+              colorNameInput.value = p.name;
+            }
+            renderSwatches();
+          });
+          swatchRow.appendChild(btn);
+        });
+      }
+
+      function renderSeasonChips() {
+        var d = state.draft;
+        formSeasonRow.innerHTML = '';
+        SEASONS.forEach(function (season) {
+          var on = d.seasons.indexOf(season) >= 0;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'form-chip' + (on ? ' selected' : '');
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          if (on) btn.appendChild(glyph('check'));
+          var s = document.createElement('span');
+          s.textContent = season;
+          btn.appendChild(s);
+          btn.addEventListener('click', function () {
+            var i = state.draft.seasons.indexOf(season);
+            if (i >= 0) state.draft.seasons.splice(i, 1);
+            else state.draft.seasons.push(season);
+            renderSeasonChips();
+          });
+          formSeasonRow.appendChild(btn);
+        });
+      }
+
+      nameInput.addEventListener('input', function () {
+        if (state.draft) state.draft.name = nameInput.value;
+        if (!formError.hidden) hideFormError();
+      });
+      brandInput.addEventListener('input', function () {
+        if (state.draft) state.draft.brand = brandInput.value;
+      });
+      sizeInput.addEventListener('input', function () {
+        if (state.draft) state.draft.size = sizeInput.value;
+        renderSizeChips();
+      });
+      colorNameInput.addEventListener('input', function () {
+        if (state.draft) state.draft.color = colorNameInput.value;
+      });
+      colorNameInput.addEventListener('change', function () {
+        if (!state.draft) return;
+        var v = colorNameInput.value.trim();
+        state.draft.color = v;
+        var hex = presetHexByName(v);
+        if (hex) {
+          state.draft.colorHex = hex;
+          renderSwatches();
+        }
+      });
+      memoInput.addEventListener('input', function () {
+        if (state.draft) state.draft.memo = memoInput.value;
+      });
+
+      itemForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        saveForm();
+      });
+
+      function saveForm() {
+        var d = state.draft;
+        if (!d) return;
+        d.name = nameInput.value.trim();
+        d.brand = brandInput.value.trim();
+        d.size = sizeInput.value.trim();
+        d.color = colorNameInput.value.trim();
+        d.memo = memoInput.value.trim();
+
+        if (!d.name) {
+          showFormError('이름 입력 필요');
+          nameInput.focus();
+          return;
+        }
+        if (d.name.length > 60) {
+          showFormError('이름 60자 이하');
+          nameInput.focus();
+          return;
+        }
+
+        var isNew = !state.editingId;
+        var id = isNew ? makeId() : state.editingId;
+        var existing = null;
+        if (!isNew) {
+          for (var i = 0; i < state.items.length; i++) {
+            if (state.items[i].id === id) {
+              existing = state.items[i];
+              break;
+            }
+          }
+        }
+        var now = new Date().toISOString();
+        var seasons = SEASONS.filter(function (s) { return d.seasons.indexOf(s) >= 0; });
+        var item = {
+          id: id,
+          name: d.name,
+          category: CATEGORIES.indexOf(d.category) >= 0 ? d.category : '상의',
+          brand: d.brand,
+          size: d.size,
+          color: d.color,
+          colorHex: d.colorHex || (d.color ? presetHexByName(d.color) : ''),
+          seasons: seasons,
+          memo: d.memo,
+          photo: d.photo || null,
+          createdAt: (existing && existing.createdAt) ? existing.createdAt : now,
+          updatedAt: now
+        };
+
+        try {
+          localStorage.setItem(KEY_ITEM + id, JSON.stringify(item));
+        } catch (err) {
+          showFormError('저장공간 부족, 사진 수를 줄여 다시 시도');
+          return;
+        }
+
+        if (isNew) {
+          try {
+            if (localStorage.getItem(KEY_WEAR + id) === null) {
+              localStorage.setItem(KEY_WEAR + id, '0');
+            }
+          } catch (e) {
+            /* ignore */
+          }
+          if (typeof state.wear[id] !== 'number') state.wear[id] = readWear(id);
+          state.items.push(item);
+        } else {
+          state.items = state.items.map(function (it) {
+            return it.id === id ? item : it;
+          });
+        }
+
+        closeOverlay(formOverlay);
+        state.draft = null;
+        state.editingId = null;
+        renderAll();
+
+        if (isNew) {
+          showToast('옷 추가됨');
+          openDetail(id);
+        } else {
+          showToast('수정됨');
+          if (state.detailId === id) renderDetail(item);
+        }
+      }
+
+      formCloseBtn.addEventListener('click', cancelForm);
+      formCancelBtn.addEventListener('click', cancelForm);
+      formOverlay.addEventListener('click', function (e) {
+        if (e.target === formOverlay) cancelForm();
+      });
+
+      /* ---------- top controls ---------- */
+
+      addBtn.addEventListener('click', function () {
+        openForm(null);
+      });
+
+      emptyBtn.addEventListener('click', function () {
+        if (emptyBtn.dataset.action === 'add') {
+          openForm(null);
+        } else {
+          state.query = '';
+          searchInput.value = '';
+          state.filter = '전체';
+          renderAll();
+        }
+      });
+
+      searchInput.addEventListener('input', function () {
+        state.query = searchInput.value;
+        renderGrid();
+      });
+
+      sortSelect.addEventListener('change', function () {
+        state.sort = sortSelect.value;
+        renderGrid();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' && e.key !== 'Esc') return;
+        if (!formOverlay.hidden) {
+          cancelForm();
+        } else if (!detailOverlay.hidden) {
+          closeDetail();
+        }
+      });
+
+      /* ---------- start ---------- */
+
+      state.items = readAllItems();
+      state.items.forEach(function (it) {
+        state.wear[it.id] = readWear(it.id);
+      });
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
