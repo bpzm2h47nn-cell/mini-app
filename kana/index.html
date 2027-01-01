@@ -1,0 +1,3381 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>히라가나·가타카나 카드</title>
+
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="가나 카드">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+  <style>
+    :root {
+      --ground: #F6F7F9;
+      --card: #FFFFFF;
+      --fill: #F0F2F5;
+      --text: #111214;
+      --quiet: #6B7078;
+      --faint: #9AA0A8;
+      --key: #111214;
+      --on-key: #FFFFFF;
+      --green: #16A34A;
+      --green-bg: rgba(22, 163, 74, 0.12);
+      --red: #DC2626;
+      --red-bg: rgba(220, 38, 38, 0.11);
+      --amber: #D97706;
+      --amber-bg: rgba(217, 119, 6, 0.12);
+      --blue: #2563EB;
+      --blue-bg: rgba(37, 99, 235, 0.11);
+      --write-ink: #3C3C3C;
+      --write-ghost: #E1E1E1;
+      --write-blue: #1CB0F6;
+      --radius-card: 20px;
+      --radius-part: 12px;
+      --shadow-sheet: 0 8px 28px rgba(0, 0, 0, 0.14);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #101114;
+        --card: #1B1D22;
+        --fill: rgba(255, 255, 255, 0.08);
+        --text: #F4F5F7;
+        --quiet: #B6BAC4;
+        --faint: #7E8490;
+        --key: #F4F5F7;
+        --on-key: #111214;
+        --green: #4ADE80;
+        --green-bg: rgba(74, 222, 128, 0.14);
+        --red: #F87171;
+        --red-bg: rgba(248, 113, 113, 0.14);
+        --amber: #FBBF24;
+        --amber-bg: rgba(251, 191, 36, 0.14);
+        --blue: #60A5FA;
+        --blue-bg: rgba(96, 165, 250, 0.16);
+        --write-ink: #ECEEF2;
+        --write-ghost: #383D47;
+        --write-blue: #1CB0F6;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--ground);
+      color: var(--text);
+      font-family: Pretendard, system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 100dvh;
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 100dvh;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .title-wrap img,
+    .title-wrap .title-icon {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: none;
+      background: var(--card);
+      color: var(--text);
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      transition: transform 120ms ease-out, opacity 120ms ease-out;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    .glyph {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    /* Mode & Filter strips */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--fill);
+      padding: 4px;
+      border-radius: 999px;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--quiet);
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+    }
+
+    .seg-btn:active {
+      transform: scale(0.97);
+    }
+
+    .seg-btn.active {
+      background: var(--key);
+      color: var(--on-key);
+    }
+
+    .sub-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      appearance: none;
+      border: none;
+      background: var(--card);
+      color: var(--quiet);
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      touch-action: manipulation;
+      transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+    }
+
+    .chip-btn:active {
+      transform: scale(0.97);
+    }
+
+    .chip-btn.active {
+      background: var(--key);
+      color: var(--on-key);
+    }
+
+    .chip-btn.green-active {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+
+    .chip-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    /* Progress bar */
+    .progress-card {
+      background: var(--card);
+      border-radius: var(--radius-card);
+      padding: 11px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--quiet);
+    }
+
+    .progress-meta strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--fill);
+      overflow: hidden;
+    }
+
+    .track-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--key);
+      border-radius: 999px;
+      transition: width 200ms ease-out;
+    }
+
+    /* Main Flashcard */
+    .flashcard {
+      background: var(--card);
+      border-radius: var(--radius-card);
+      padding: 16px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      transition: transform 160ms ease-out;
+    }
+
+    .flashcard.shake {
+      animation: shake 260ms ease-in-out;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      55% { transform: translateX(7px); }
+      80% { transform: translateX(-4px); }
+    }
+
+    .card-head {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--quiet);
+    }
+
+    .card-head-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .unseen-btn {
+      appearance: none;
+      border: none;
+      background: var(--fill);
+      color: var(--text);
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 120ms ease-out;
+    }
+
+    .unseen-btn:active {
+      transform: scale(0.97);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--fill);
+      color: var(--quiet);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge.ok {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .badge.wrong {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .badge.hint {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .kana-stage {
+      min-height: 124px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      user-select: none;
+    }
+
+    .kana-char {
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+      font-size: 92px;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .kana-sub {
+      min-height: 22px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--quiet);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .kana-sub.ok { color: var(--green); }
+    .kana-sub.wrong { color: var(--red); }
+    .kana-sub.hint { color: var(--amber); }
+
+    /* Answer Form */
+    .answer-form {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .answer-input {
+      appearance: none;
+      flex: 1;
+      min-width: 0;
+      height: 52px;
+      border-radius: var(--radius-part);
+      border: none;
+      background: var(--fill);
+      color: var(--text);
+      padding: 0 16px;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+      transition: box-shadow 120ms ease-out;
+    }
+
+    .answer-input::placeholder {
+      color: var(--faint);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .answer-input:focus {
+      box-shadow: 0 0 0 2px var(--key);
+    }
+
+    .submit-btn {
+      appearance: none;
+      border: none;
+      background: var(--key);
+      color: var(--on-key);
+      height: 50px;
+      padding: 0 20px;
+      border-radius: var(--radius-part);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      transition: transform 120ms ease-out, opacity 120ms ease-out;
+    }
+
+    .submit-btn.green {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.97);
+    }
+
+    .card-actions {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+    }
+
+    .ghost-btn {
+      appearance: none;
+      border: none;
+      flex: 1;
+      height: 44px;
+      border-radius: var(--radius-part);
+      background: var(--fill);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+      transition: transform 120ms ease-out, background-color 120ms ease-out;
+    }
+
+    .ghost-btn.active {
+      background: var(--key);
+      color: var(--on-key);
+    }
+
+    .ghost-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Writing Practice Stage */
+    .write-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .write-prompt {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .write-ro {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--quiet);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: min(100%, 288px);
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      background: var(--card);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      border: 2.5px solid transparent;
+      box-shadow: inset 0 0 0 1px var(--fill);
+      transition: border-color 180ms ease-out, box-shadow 180ms ease-out;
+    }
+
+    .canvas-wrap.ok {
+      border-color: var(--green);
+      box-shadow: none;
+    }
+
+    .canvas-wrap.shake {
+      animation: shake 280ms ease-in-out;
+    }
+
+    .canvas-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .canvas-grid::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      border-left: 1.5px dashed rgba(128, 134, 145, 0.32);
+    }
+
+    .canvas-grid::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      border-top: 1.5px dashed rgba(128, 134, 145, 0.32);
+    }
+
+    .write-svg {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .ghost-stroke {
+      fill: none;
+      stroke: var(--write-ghost);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    .done-stroke {
+      fill: none;
+      stroke: var(--write-ink);
+      stroke-width: 4.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transform-box: fill-box;
+      transform-origin: center;
+      pointer-events: none;
+    }
+
+    .done-stroke.snap-pop {
+      animation: snap-pop 210ms cubic-bezier(0.2, 1.35, 0.4, 1);
+    }
+
+    @keyframes snap-pop {
+      0% { opacity: 0.15; transform: scale(1.05); }
+      55% { opacity: 1; transform: scale(0.985); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .guide-stroke {
+      fill: none;
+      stroke: var(--write-blue);
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1.5 3;
+      pointer-events: none;
+    }
+
+    .guide-arrow {
+      fill: var(--write-blue);
+      pointer-events: none;
+    }
+
+    .guide-bubble {
+      pointer-events: none;
+    }
+
+    /* Progress ink: the clean stroke path itself, revealed by stroke-dashoffset */
+    .fill-stroke {
+      fill: none;
+      stroke: var(--write-ink);
+      stroke-width: 4.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    .fill-stroke.retracting {
+      transition: stroke-dashoffset 170ms ease-out;
+    }
+
+    .write-continue:disabled {
+      background: var(--fill);
+      color: var(--faint);
+      cursor: default;
+      opacity: 1;
+    }
+
+    .write-continue:disabled:active {
+      transform: none;
+    }
+
+    .dataset-credit {
+      font-size: 11px;
+      color: var(--faint);
+      text-align: center;
+      padding-top: 2px;
+    }
+
+    .write-tools {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Completion card */
+    .done-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0 4px;
+      text-align: center;
+    }
+
+    .done-score {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .done-desc {
+      font-size: 14px;
+      color: var(--quiet);
+      line-height: 1.5;
+    }
+
+    .done-actions {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Reference & Selection Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 40;
+      padding: 16px 12px calc(16px + env(safe-area-inset-bottom));
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 86dvh;
+      background: var(--card);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-sheet);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sheet-head {
+      padding: 16px 18px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sheet-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .sheet-body {
+      padding: 0 18px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sheet-foot {
+      padding: 12px 18px 16px;
+      background: var(--card);
+      border-top: 1px solid var(--fill);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mini-pill {
+      appearance: none;
+      border: none;
+      background: var(--fill);
+      color: var(--text);
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      touch-action: manipulation;
+    }
+
+    .mini-pill.primary {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    .mini-pill.danger {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .saved-set-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--fill);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .saved-set-pill button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      height: 32px;
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .saved-set-pill .del-set {
+      padding: 0 8px 0 4px;
+      color: var(--quiet);
+    }
+
+    .save-set-form {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .save-set-input {
+      appearance: none;
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: var(--fill);
+      color: var(--text);
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .chart-cell {
+      appearance: none;
+      border: 2px solid transparent;
+      background: var(--fill);
+      border-radius: 11px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 56px;
+      position: relative;
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+      touch-action: manipulation;
+      transition: transform 100ms ease-out, border-color 120ms ease-out, background-color 120ms ease-out;
+    }
+
+    .chart-cell:active {
+      transform: scale(0.95);
+    }
+
+    .chart-cell.selected {
+      border-color: var(--green);
+      background: var(--green-bg);
+    }
+
+    .chart-cell.empty {
+      background: transparent;
+      border: none;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .chart-cell .c-kana {
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .chart-cell .c-ko {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--quiet);
+    }
+
+    .chart-cell.mastered::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .chart-cell.weak::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .chart-section-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--quiet);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Today's Words (오늘의 단어) */
+    .app.vocab-mode #scriptGroup,
+    .app.vocab-mode #subChips,
+    .app.vocab-mode #kanaProgressCard,
+    .app.vocab-mode #flashcard,
+    .app.vocab-mode #openChartBtn {
+      display: none;
+    }
+
+    .vocab-view {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .vocab-card {
+      align-items: stretch;
+      gap: 6px;
+      padding: 15px 18px 14px;
+    }
+
+    .vocab-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .vocab-know {
+      appearance: none;
+      border: none;
+      background: var(--fill);
+      color: var(--quiet);
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+    }
+
+    .vocab-know:active {
+      transform: scale(0.97);
+    }
+
+    .vocab-know.known {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .vocab-know.known {
+        color: #062B14;
+      }
+    }
+
+    .vocab-word {
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .vocab-reading {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--quiet);
+      margin-top: -2px;
+    }
+
+    .vocab-meaning {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .vocab-ex {
+      margin-top: 6px;
+      background: var(--fill);
+      border-radius: var(--radius-part);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .vocab-ex-jp {
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .vocab-ex-reading {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--quiet);
+      line-height: 1.4;
+    }
+
+    .vocab-ex-ko {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .vocab-actions {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .vocab-actions .submit-btn {
+      flex: 1;
+      height: 48px;
+      font-size: 14px;
+    }
+
+    .vocab-more-btn {
+      flex: 1;
+      height: 48px;
+      font-size: 13px;
+    }
+
+    .vocab-more-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .vocab-extra-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 4px 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--quiet);
+    }
+
+    .vocab-quiz-card {
+      gap: 12px;
+    }
+
+    .quiz-stage {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 0 2px;
+      text-align: center;
+    }
+
+    .quiz-word {
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+      font-size: 44px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .quiz-question {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--quiet);
+    }
+
+    .quiz-options {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .quiz-option {
+      appearance: none;
+      border: 2px solid transparent;
+      width: 100%;
+      min-height: 50px;
+      padding: 10px 14px;
+      border-radius: var(--radius-part);
+      background: var(--fill);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+    }
+
+    .quiz-option:active {
+      transform: scale(0.985);
+    }
+
+    .quiz-option.correct {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .quiz-option.wrong {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .quiz-option.dim {
+      opacity: 0.5;
+    }
+
+    .quiz-option:disabled {
+      cursor: default;
+    }
+
+    .quiz-option.dim:disabled {
+      opacity: 0.5;
+    }
+
+    .quiz-feedback {
+      min-height: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--quiet);
+    }
+
+    .quiz-feedback.ok { color: var(--green); }
+    .quiz-feedback.wrong { color: var(--red); }
+
+    .vocab-quiz-next {
+      flex: 1;
+      height: 44px;
+      font-size: 14px;
+    }
+
+    .vocab-quiz-next:disabled {
+      background: var(--fill);
+      color: var(--faint);
+      cursor: default;
+    }
+
+    .vocab-quiz-next:disabled:active {
+      transform: none;
+    }
+
+    @media (min-width: 640px) {
+      .app {
+        padding-top: 28px;
+      }
+      .kana-char {
+        font-size: 104px;
+      }
+      .canvas-wrap {
+        width: min(100%, 320px);
+      }
+      .vocab-word {
+        font-size: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+      <path d="M3 3v5h5"/>
+    </symbol>
+    <symbol id="glyph-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="7" height="7" x="3" y="3" rx="1"/>
+      <rect width="7" height="7" x="14" y="3" rx="1"/>
+      <rect width="7" height="7" x="14" y="14" rx="1"/>
+      <rect width="7" height="7" x="3" y="14" rx="1"/>
+    </symbol>
+    <symbol id="glyph-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+      <circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="glyph-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14"/>
+      <path d="m12 5 7 7-7 7"/>
+    </symbol>
+    <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18"/>
+      <path d="m6 6 12 12"/>
+    </symbol>
+    <symbol id="glyph-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m17 2 4 4-4 4"/>
+      <path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
+      <path d="m7 22-4-4 4-4"/>
+      <path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+    </symbol>
+    <symbol id="glyph-shuffle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m18 14 4 4-4 4"/>
+      <path d="m18 2 4 4-4 4"/>
+      <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/>
+      <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/>
+      <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/>
+    </symbol>
+    <symbol id="glyph-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 6h18"/>
+      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+    </symbol>
+    <symbol id="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5"/>
+    </symbol>
+  </svg>
+
+  <main class="app">
+    <header class="top-bar">
+      <div class="title-wrap">
+        <svg class="title-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 6.6C10.3 5.3 8.1 4.7 5.4 4.7c-.8 0-1.4.6-1.4 1.4v11.2c0 .8.6 1.4 1.4 1.4 2.7 0 4.9.6 6.6 1.9 1.7-1.3 3.9-1.9 6.6-1.9.8 0 1.4-.6 1.4-1.4V6.1c0-.8-.6-1.4-1.4-1.4-2.7 0-4.9.6-6.6 1.9z" fill="#2563EB"/>
+          <path d="M12 6.6v14" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M7.4 9.2c1 0 1.9.2 2.8.5M7.4 12.4c1 0 1.9.2 2.8.5M13.8 9.7c.9-.3 1.8-.5 2.8-.5M13.8 12.9c.9-.3 1.8-.5 2.8-.5" stroke="#BFDBFE" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+        </svg>
+        <h1>히라가나·가타카나 카드</h1>
+      </div>
+      <button type="button" class="icon-btn" id="openChartBtn">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-grid"></use></svg>
+        <span>글자 선택 · 표</span>
+      </button>
+    </header>
+
+    <section class="controls-stack" aria-label="연습 설정">
+      <div class="controls-row">
+        <div class="seg-group" role="tablist" aria-label="연습 방식">
+          <button type="button" class="seg-btn active" data-mode="read">읽기</button>
+          <button type="button" class="seg-btn" data-mode="write">쓰기 연습</button>
+          <button type="button" class="seg-btn" data-mode="vocab">오늘의 단어</button>
+        </div>
+        <div class="seg-group" id="scriptGroup" role="tablist" aria-label="문자 종류">
+          <button type="button" class="seg-btn active" data-script="hiragana">히라가나</button>
+          <button type="button" class="seg-btn" data-script="katakana">가타카나</button>
+          <button type="button" class="seg-btn" data-script="all">섞어서</button>
+        </div>
+      </div>
+      <div class="sub-chips" id="subChips">
+        <button type="button" class="chip-btn" id="customBtn">선택 복습 (0)</button>
+        <button type="button" class="chip-btn" id="dakutenBtn">탁음·반탁음</button>
+        <button type="button" class="chip-btn" id="orderBtn">랜덤</button>
+        <button type="button" class="chip-btn" id="shuffleBtn">
+          <svg class="glyph" style="width:14px;height:14px;" aria-hidden="true"><use href="#glyph-shuffle"></use></svg>
+          <span>순서 섞기</span>
+        </button>
+        <button type="button" class="chip-btn" id="weakBtn" disabled>오답만 (0)</button>
+      </div>
+    </section>
+
+    <section class="progress-card" id="kanaProgressCard" aria-label="진행 상황">
+      <div class="progress-meta">
+        <span>진행 <strong id="progressLabel">1 / 46</strong></span>
+        <span id="streakLabel">연속 0개 · 정확도 -</span>
+      </div>
+      <div class="track">
+        <div class="track-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <section class="flashcard" id="flashcard" aria-live="polite">
+      <div class="card-head">
+        <span class="badge" id="typeBadge">히라가나 · 청음</span>
+        <div class="card-head-right">
+          <span id="cardStat">맞힘 0 · 틀림 0</span>
+          <button type="button" class="unseen-btn" id="unseenBtn">처음 보는 글자</button>
+        </div>
+      </div>
+
+      <!-- Read Mode -->
+      <div id="quizBody" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:16px;">
+        <div class="kana-stage">
+          <div class="kana-char" id="kanaChar">と</div>
+          <div class="kana-sub" id="kanaFeedback">한국어 발음 입력 시 바로 넘어감</div>
+        </div>
+
+        <form class="answer-form" id="answerForm" autocomplete="off">
+          <input
+            type="text"
+            class="answer-input"
+            id="answerInput"
+            placeholder="발음 입력 (예: 토)"
+            enterkeyhint="next"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+          />
+          <button type="button" class="submit-btn" id="submitBtn">확인</button>
+        </form>
+
+        <div class="card-actions">
+          <button type="button" class="ghost-btn" id="hintBtn">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-eye"></use></svg>
+            <span>힌트 보기</span>
+          </button>
+          <button type="button" class="ghost-btn" id="passBtn">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-arrow-right"></use></svg>
+            <span>정답 보고 넘기기</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Write Mode -->
+      <div id="writeBody" style="width:100%; display:none; flex-direction:column; align-items:center; gap:10px;">
+        <div class="write-header">
+          <div class="write-prompt" id="writePrompt">토</div>
+          <div class="write-ro" id="writeRo">발음: to · 아래 칸 따라 쓰기</div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <div class="canvas-grid"></div>
+          <svg class="write-svg" id="writeSvg" viewBox="0 0 100 100" aria-hidden="true">
+            <g id="ghostG"></g>
+            <g id="doneG"></g>
+            <g id="guideG">
+              <path id="guidePath" class="guide-stroke" d="" />
+              <path id="guideArrow" class="guide-arrow" d="" />
+              <g id="guideBubble" class="guide-bubble">
+                <circle id="bubbleCircle" cx="0" cy="0" r="5.6" fill="#1CB0F6" />
+                <path id="bubbleArrow" d="M0,-2.5 L0,2.1 M-1.85,0.05 L0,2.3 L1.85,0.05" fill="none" stroke="#FFFFFF" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+            </g>
+            <g id="progressG">
+              <path id="fillPath" class="fill-stroke" d="" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="kana-sub" id="writeFeedback">1/3획 · 파란 화살표 따라 쓰기</div>
+
+        <div class="write-tools">
+          <button type="button" class="ghost-btn" id="undoBtn">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+            <span>한 획 취소</span>
+          </button>
+          <button type="button" class="ghost-btn" id="clearBtn">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg>
+            <span>지우기</span>
+          </button>
+          <button type="button" class="ghost-btn active" id="guideBtn">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-eye"></use></svg>
+            <span>가이드</span>
+          </button>
+        </div>
+
+        <button type="button" class="submit-btn write-continue" id="writeDoneBtn" style="width:100%;" disabled>
+          계속하기
+        </button>
+      </div>
+
+      <!-- Done -->
+      <div id="doneBody" class="done-box" style="display:none;">
+        <div class="done-score" id="doneScore">46 / 46</div>
+        <div class="done-desc" id="doneDesc">한 바퀴 완료</div>
+        <div class="done-actions">
+          <button type="button" class="ghost-btn" id="retryWeakBtn" style="display:none;">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-repeat"></use></svg>
+            <span>틀린 글자만 다시</span>
+          </button>
+          <button type="button" class="submit-btn" id="restartBtn" style="flex:1;">
+            처음부터 다시
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Today's Words (오늘의 단어) -->
+    <div class="vocab-view" id="vocabView" style="display:none;">
+      <section class="progress-card" aria-label="오늘의 단어 진행 상황">
+        <div class="progress-meta">
+          <span><strong id="vocabDateLabel">12월 29일</strong> · 오늘의 단어 <span id="vocabCountLabel">5</span>개</span>
+          <span id="vocabKnownLabel">0/5 외움</span>
+        </div>
+        <div class="track">
+          <div class="track-fill" id="vocabProgressFill"></div>
+        </div>
+      </section>
+
+      <div id="vocabListView" style="display:flex; flex-direction:column; gap:10px;">
+        <div id="vocabTodayList" style="display:flex; flex-direction:column; gap:10px;"></div>
+
+        <div class="vocab-actions">
+          <button type="button" class="submit-btn" id="vocabQuizBtn">오늘의 단어 퀴즈</button>
+          <button type="button" class="ghost-btn vocab-more-btn" id="vocabMoreBtn">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-arrow-right"></use></svg>
+            <span>다른 단어 더 보기</span>
+          </button>
+        </div>
+
+        <div id="vocabExtraWrap" style="display:none; flex-direction:column; gap:10px;">
+          <div class="vocab-extra-head">
+            <span>다른 단어 더 보기</span>
+            <span id="vocabExtraCount">0개</span>
+          </div>
+          <div id="vocabExtraList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+
+      <div id="vocabQuizView" style="display:none; flex-direction:column; gap:10px;">
+        <section class="flashcard vocab-quiz-card" id="vocabQuizCard" aria-live="polite">
+          <div class="card-head">
+            <span class="badge" id="quizBadge">오늘의 단어 퀴즈</span>
+            <span id="quizCountLabel">1 / 5</span>
+          </div>
+          <div class="quiz-stage">
+            <div class="quiz-word" id="quizWord">でんしゃ</div>
+            <div class="quiz-question" id="quizQuestion">이 단어의 뜻</div>
+          </div>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div class="quiz-feedback" id="quizFeedback"></div>
+          <div class="card-actions">
+            <button type="button" class="ghost-btn" id="quizBackBtn">단어 카드로</button>
+            <button type="button" class="submit-btn vocab-quiz-next" id="quizNextBtn" disabled>다음 문제</button>
+          </div>
+        </section>
+
+        <section class="flashcard vocab-quiz-card" id="quizResultCard" style="display:none;">
+          <div class="done-box">
+            <div class="done-score" id="quizScore">5 / 5</div>
+            <div class="done-desc" id="quizDesc">오늘의 단어 전체 정답</div>
+            <div class="done-actions">
+              <button type="button" class="ghost-btn" id="quizRetryBtn">다시 풀기</button>
+              <button type="button" class="submit-btn" id="quizFinishBtn" style="flex:1;">단어 카드 보기</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Reference & Custom Selection Sheet -->
+  <div class="sheet-backdrop" id="chartSheet" role="dialog" aria-modal="true" aria-labelledby="chartTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="chartTitle">글자 선택 · 오십음도</h2>
+        <button type="button" class="icon-btn" id="closeChartBtn" style="height:36px; padding:0 12px;">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+          <span>닫기</span>
+        </button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="controls-row">
+          <div class="seg-group">
+            <button type="button" class="seg-btn active" data-chart-tab="hiragana">히라가나</button>
+            <button type="button" class="seg-btn" data-chart-tab="katakana">가타카나</button>
+          </div>
+          <span id="selectedCountLabel" style="font-size:13px; font-weight:700; color:var(--green);">0자 선택됨</span>
+        </div>
+
+        <div class="preset-row">
+          <button type="button" class="mini-pill primary" id="presetDuolingoBtn">내 듀오링고</button>
+          <button type="button" class="mini-pill" id="selectAllTabBtn">현재 탭 전체</button>
+          <button type="button" class="mini-pill danger" id="clearSelectionBtn">선택 비우기</button>
+        </div>
+
+        <div class="preset-row" id="savedSetsRow"></div>
+
+        <form class="save-set-form" id="saveSetForm">
+          <input type="text" class="save-set-input" id="saveSetInput" placeholder="지금 고른 글자 묶음 이름 (예: 1주차)" maxlength="20" />
+          <button type="submit" class="mini-pill primary" style="height:36px; padding:0 14px;">묶음 저장</button>
+        </form>
+
+        <div class="chart-section-title">
+          <span>기본 46자 (탭해서 선택/해제)</span>
+        </div>
+        <div class="chart-grid" id="chartBasicGrid"></div>
+
+        <div class="chart-section-title">
+          <span>탁음 · 반탁음</span>
+        </div>
+        <div class="chart-grid" id="chartDakutenGrid"></div>
+
+        <div class="dataset-credit">획 경로 데이터: KanjiVG (CC BY-SA 3.0)</div>
+      </div>
+
+      <div class="sheet-foot">
+        <button type="button" class="submit-btn green" id="applyCustomBtn" style="width:100%; height:48px;">
+          글자 1개 이상 선택
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BASIC_DATA = [
+      { h: "あ", k: "ア", ko: "아", accept: ["아"], ro: "a", row: "あ행" },
+      { h: "い", k: "イ", ko: "이", accept: ["이"], ro: "i", row: "あ행" },
+      { h: "う", k: "ウ", ko: "우", accept: ["우"], ro: "u", row: "あ행" },
+      { h: "え", k: "エ", ko: "에", accept: ["에"], ro: "e", row: "あ행" },
+      { h: "お", k: "オ", ko: "오", accept: ["오"], ro: "o", row: "あ행" },
+
+      { h: "か", k: "カ", ko: "카", accept: ["카", "까"], ro: "ka", row: "か행" },
+      { h: "き", k: "キ", ko: "키", accept: ["키", "끼"], ro: "ki", row: "か행" },
+      { h: "く", k: "ク", ko: "쿠", accept: ["쿠", "꾸"], ro: "ku", row: "か행" },
+      { h: "け", k: "ケ", ko: "케", accept: ["케", "께"], ro: "ke", row: "か행" },
+      { h: "こ", k: "コ", ko: "코", accept: ["코", "꼬"], ro: "ko", row: "か행" },
+
+      { h: "さ", k: "サ", ko: "사", accept: ["사", "싸"], ro: "sa", row: "さ행" },
+      { h: "し", k: "シ", ko: "시", accept: ["시", "씨"], ro: "shi", row: "さ행" },
+      { h: "す", k: "ス", ko: "스", accept: ["스", "쓰"], ro: "su", row: "さ행" },
+      { h: "せ", k: "セ", ko: "세", accept: ["세", "쎄"], ro: "se", row: "さ행" },
+      { h: "そ", k: "ソ", ko: "소", accept: ["소", "쏘"], ro: "so", row: "さ행" },
+
+      { h: "た", k: "タ", ko: "타", accept: ["타", "따"], ro: "ta", row: "た행" },
+      { h: "ち", k: "チ", ko: "치", accept: ["치", "찌"], ro: "chi", row: "た행" },
+      { h: "つ", k: "ツ", ko: "츠", accept: ["츠", "쓰", "쯔"], ro: "tsu", row: "た행" },
+      { h: "て", k: "テ", ko: "테", accept: ["테", "떼"], ro: "te", row: "た행" },
+      { h: "と", k: "ト", ko: "토", accept: ["토", "또"], ro: "to", row: "た행" },
+
+      { h: "な", k: "ナ", ko: "나", accept: ["나"], ro: "na", row: "な행" },
+      { h: "に", k: "ニ", ko: "니", accept: ["니"], ro: "ni", row: "な행" },
+      { h: "ぬ", k: "ヌ", ko: "누", accept: ["누"], ro: "nu", row: "な행" },
+      { h: "ね", k: "ネ", ko: "네", accept: ["네"], ro: "ne", row: "な행" },
+      { h: "の", k: "ノ", ko: "노", accept: ["노"], ro: "no", row: "な행" },
+
+      { h: "は", k: "ハ", ko: "하", accept: ["하"], ro: "ha", row: "は행" },
+      { h: "ひ", k: "ヒ", ko: "히", accept: ["히"], ro: "hi", row: "は행" },
+      { h: "ふ", k: "フ", ko: "후", accept: ["후", "푸"], ro: "fu", row: "は행" },
+      { h: "へ", k: "ヘ", ko: "헤", accept: ["헤"], ro: "he", row: "は행" },
+      { h: "ほ", k: "ホ", ko: "호", accept: ["호"], ro: "ho", row: "は행" },
+
+      { h: "ま", k: "マ", ko: "마", accept: ["마"], ro: "ma", row: "ま행" },
+      { h: "み", k: "ミ", ko: "미", accept: ["미"], ro: "mi", row: "ま행" },
+      { h: "む", k: "ム", ko: "무", accept: ["무"], ro: "mu", row: "ま행" },
+      { h: "め", k: "メ", ko: "메", accept: ["메"], ro: "me", row: "ま행" },
+      { h: "も", k: "モ", ko: "모", accept: ["모"], ro: "mo", row: "ま행" },
+
+      { h: "や", k: "ヤ", ko: "야", accept: ["야"], ro: "ya", row: "や행" },
+      { h: "ゆ", k: "ユ", ko: "유", accept: ["유"], ro: "yu", row: "や행" },
+      { h: "よ", k: "ヨ", ko: "요", accept: ["요"], ro: "yo", row: "や행" },
+
+      { h: "ら", k: "ラ", ko: "라", accept: ["라"], ro: "ra", row: "ら행" },
+      { h: "り", k: "リ", ko: "리", accept: ["리"], ro: "ri", row: "ら행" },
+      { h: "る", k: "ル", ko: "루", accept: ["루"], ro: "ru", row: "ら행" },
+      { h: "れ", k: "レ", ko: "레", accept: ["레"], ro: "re", row: "ら행" },
+      { h: "ろ", k: "ロ", ko: "로", accept: ["로"], ro: "ro", row: "ら행" },
+
+      { h: "わ", k: "ワ", ko: "와", accept: ["와"], ro: "wa", row: "わ행" },
+      { h: "を", k: "ヲ", ko: "오", accept: ["오", "워"], ro: "wo", row: "わ행" },
+      { h: "ん", k: "ン", ko: "응", accept: ["응", "은", "ㄴ", "음"], ro: "n", row: "발음(ん)" }
+    ];
+
+    const DAKUTEN_DATA = [
+      { h: "が", k: "ガ", ko: "가", accept: ["가"], ro: "ga", row: "탁음" },
+      { h: "ぎ", k: "ギ", ko: "기", accept: ["기"], ro: "gi", row: "탁음" },
+      { h: "ぐ", k: "グ", ko: "구", accept: ["구"], ro: "gu", row: "탁음" },
+      { h: "げ", k: "ゲ", ko: "게", accept: ["게"], ro: "ge", row: "탁음" },
+      { h: "ご", k: "ゴ", ko: "고", accept: ["고"], ro: "go", row: "탁음" },
+
+      { h: "ざ", k: "ザ", ko: "자", accept: ["자"], ro: "za", row: "탁음" },
+      { h: "じ", k: "ジ", ko: "지", accept: ["지"], ro: "ji", row: "탁음" },
+      { h: "ず", k: "ズ", ko: "즈", accept: ["즈"], ro: "zu", row: "탁음" },
+      { h: "ぜ", k: "ゼ", ko: "제", accept: ["제"], ro: "ze", row: "탁음" },
+      { h: "ぞ", k: "ゾ", ko: "조", accept: ["조"], ro: "zo", row: "탁음" },
+
+      { h: "だ", k: "ダ", ko: "다", accept: ["다"], ro: "da", row: "탁음" },
+      { h: "ぢ", k: "ヂ", ko: "지", accept: ["지", "디"], ro: "ji", row: "탁음" },
+      { h: "づ", k: "ヅ", ko: "즈", accept: ["즈", "두"], ro: "zu", row: "탁음" },
+      { h: "で", k: "デ", ko: "데", accept: ["데"], ro: "de", row: "탁음" },
+      { h: "ど", k: "ド", ko: "도", accept: ["도"], ro: "do", row: "탁음" },
+
+      { h: "ば", k: "バ", ko: "바", accept: ["바"], ro: "ba", row: "탁음" },
+      { h: "び", k: "ビ", ko: "비", accept: ["비"], ro: "bi", row: "탁음" },
+      { h: "ぶ", k: "ブ", ko: "부", accept: ["부"], ro: "bu", row: "탁음" },
+      { h: "べ", k: "ベ", ko: "베", accept: ["베"], ro: "be", row: "탁음" },
+      { h: "ぼ", k: "ボ", ko: "보", accept: ["보"], ro: "bo", row: "탁음" },
+
+      { h: "ぱ", k: "パ", ko: "파", accept: ["파", "빠"], ro: "pa", row: "반탁음" },
+      { h: "ぴ", k: "ピ", ko: "피", accept: ["피", "삐"], ro: "pi", row: "반탁음" },
+      { h: "ぷ", k: "プ", ko: "푸", accept: ["푸", "뿌"], ro: "pu", row: "반탁음" },
+      { h: "ぺ", k: "ペ", ko: "페", accept: ["페", "뻬"], ro: "pe", row: "반탁음" },
+      { h: "ぽ", k: "ポ", ko: "포", accept: ["포", "뽀"], ro: "po", row: "반탁음" }
+    ];
+
+    // 처음에는 미리 선택된 글자 없음 (선택 복습 0개).
+    // 기존 사용자가 저장해 둔 선택 목록(kana_selected_chars)은 시작할 때 localStorage에서 그대로 불러온다.
+    const DUOLINGO_DEFAULT = [];
+
+    // ===== Today's Words (오늘의 단어) =====
+    // 100 everyday words (JLPT N5 ~ beginner conversation), 10 categories x 10 words.
+    // Deliberately leaves out absolute first-step words like ごはん, ひと, みず.
+    const VOCAB_GROUPS = {
+      "일상": [
+        { id: "jikan", jp: "じかん", reading: "지칸", ko: "시간", ex: { jp: "じかんが ありますか。", reading: "지칸가 아리마스카.", ko: "시간이 있어요?" } },
+        { id: "heya", jp: "へや", reading: "헤야", ko: "방", ex: { jp: "へやを そうじします。", reading: "헤야오 소오지시마스.", ko: "방을 청소해요." } },
+        { id: "mado", jp: "まど", reading: "마도", ko: "창문", ex: { jp: "まどを あけます。", reading: "마도오 아케마스.", ko: "창문을 열어요." } },
+        { id: "kagi", jp: "かぎ", reading: "카기", ko: "열쇠", ex: { jp: "かぎを なくしました。", reading: "카기오 나쿠시마시타.", ko: "열쇠를 잃어버렸어요." } },
+        { id: "saifu", jp: "さいふ", reading: "사이후", ko: "지갑", ex: { jp: "さいふを わすれました。", reading: "사이후오 와스레마시타.", ko: "지갑을 두고 왔어요." } },
+        { id: "megane", jp: "めがね", reading: "메가네", ko: "안경", ex: { jp: "めがねを かけます。", reading: "메가네오 카케마스.", ko: "안경을 써요." } },
+        { id: "tokei", jp: "とけい", reading: "토케이", ko: "시계", ex: { jp: "とけいを みます。", reading: "토케이오 미마스.", ko: "시계를 봐요." } },
+        { id: "denwa", jp: "でんわ", reading: "덴와", ko: "전화", ex: { jp: "でんわを かけます。", reading: "덴와오 카케마스.", ko: "전화를 걸어요." } },
+        { id: "shashin", jp: "しゃしん", reading: "샤신", ko: "사진", ex: { jp: "しゃしんを とります。", reading: "샤신오 토리마스.", ko: "사진을 찍어요." } },
+        { id: "tegami", jp: "てがみ", reading: "테가미", ko: "편지", ex: { jp: "てがみを かきます。", reading: "테가미오 카키마스.", ko: "편지를 써요." } },
+      ],
+      "학교": [
+        { id: "jugyou", jp: "じゅぎょう", reading: "쥬교오", ko: "수업", ex: { jp: "じゅぎょうが はじまります。", reading: "쥬교오가 하지마리마스.", ko: "수업이 시작돼요." } },
+        { id: "shukudai", jp: "しゅくだい", reading: "슈쿠다이", ko: "숙제", ex: { jp: "しゅくだいを します。", reading: "슈쿠다이오 시마스.", ko: "숙제를 해요." } },
+        { id: "kyoushitsu", jp: "きょうしつ", reading: "쿄오시츠", ko: "교실", ex: { jp: "きょうしつは しずかです。", reading: "쿄오시츠와 시즈카데스.", ko: "교실은 조용해요." } },
+        { id: "toshokan", jp: "としょかん", reading: "토쇼칸", ko: "도서관", ex: { jp: "としょかんで べんきょうします。", reading: "토쇼칸데 벤쿄오시마스.", ko: "도서관에서 공부해요." } },
+        { id: "jisho", jp: "じしょ", reading: "지쇼", ko: "사전", ex: { jp: "じしょで しらべます。", reading: "지쇼데 시라베마스.", ko: "사전에서 찾아봐요." } },
+        { id: "nooto", jp: "ノート", reading: "노오토", ko: "공책", ex: { jp: "ノートに かきます。", reading: "노오토니 카키마스.", ko: "공책에 써요." } },
+        { id: "enpitsu", jp: "えんぴつ", reading: "엔피츠", ko: "연필", ex: { jp: "えんぴつを かります。", reading: "엔피츠오 카리마스.", ko: "연필을 빌려요." } },
+        { id: "keshigomu", jp: "けしゴム", reading: "케시고무", ko: "지우개", ex: { jp: "けしゴムで けします。", reading: "케시고무데 케시마스.", ko: "지우개로 지워요." } },
+        { id: "tesuto", jp: "テスト", reading: "테스토", ko: "시험", ex: { jp: "テストが あります。", reading: "테스토가 아리마스.", ko: "시험이 있어요." } },
+        { id: "renshuu", jp: "れんしゅう", reading: "렌슈우", ko: "연습", ex: { jp: "まいにち れんしゅうします。", reading: "마이니치 렌슈우시마스.", ko: "매일 연습해요." } },
+      ],
+      "음식": [
+        { id: "kudamono", jp: "くだもの", reading: "쿠다모노", ko: "과일", ex: { jp: "くだものを たくさん たべます。", reading: "쿠다모노오 타쿠상 타베마스.", ko: "과일을 많이 먹어요." } },
+        { id: "yasai", jp: "やさい", reading: "야사이", ko: "채소", ex: { jp: "やさいが きらいです。", reading: "야사이가 키라이데스.", ko: "채소를 싫어해요." } },
+        { id: "tamago", jp: "たまご", reading: "타마고", ko: "달걀", ex: { jp: "たまごを ふたつ かいます。", reading: "타마고오 후타츠 카이마스.", ko: "달걀을 두 개 사요." } },
+        { id: "okashi", jp: "おかし", reading: "오카시", ko: "과자", ex: { jp: "おかしを すこし たべます。", reading: "오카시오 스코시 타베마스.", ko: "과자를 조금 먹어요." } },
+        { id: "bentou", jp: "べんとう", reading: "벤토오", ko: "도시락", ex: { jp: "べんとうを つくります。", reading: "벤토오오 츠쿠리마스.", ko: "도시락을 만들어요." } },
+        { id: "ryouri", jp: "りょうり", reading: "료오리", ko: "요리", ex: { jp: "りょうりが じょうずです。", reading: "료오리가 죠오즈데스.", ko: "요리를 잘해요." } },
+        { id: "nomimono", jp: "のみもの", reading: "노미모노", ko: "음료", ex: { jp: "のみものは なにが いいですか。", reading: "노미모노와 나니가 이이데스카.", ko: "음료는 뭐가 좋아요?" } },
+        { id: "aji", jp: "あじ", reading: "아지", ko: "맛", ex: { jp: "あじは どうですか。", reading: "아지와 도오데스카.", ko: "맛은 어때요?" } },
+        { id: "shokudou", jp: "しょくどう", reading: "쇼쿠도오", ko: "식당", ex: { jp: "しょくどうで たべます。", reading: "쇼쿠도오데 타베마스.", ko: "식당에서 먹어요." } },
+        { id: "karee", jp: "カレー", reading: "카레에", ko: "카레", ex: { jp: "カレーを たべに いきます。", reading: "카레에오 타베니 이키마스.", ko: "카레를 먹으러 가요." } },
+      ],
+      "취미": [
+        { id: "ongaku", jp: "おんがく", reading: "온가쿠", ko: "음악", ex: { jp: "おんがくを ききます。", reading: "온가쿠오 키키마스.", ko: "음악을 들어요." } },
+        { id: "eiga", jp: "えいが", reading: "에이가", ko: "영화", ex: { jp: "えいがを みに いきます。", reading: "에이가오 미니 이키마스.", ko: "영화를 보러 가요." } },
+        { id: "geemu", jp: "ゲーム", reading: "게에무", ko: "게임", ex: { jp: "ゲームを します。", reading: "게에무오 시마스.", ko: "게임을 해요." } },
+        { id: "supootsu", jp: "スポーツ", reading: "스포오츠", ko: "운동", ex: { jp: "スポーツが すきです。", reading: "스포오츠가 스키데스.", ko: "운동을 좋아해요." } },
+        { id: "uta", jp: "うた", reading: "우타", ko: "노래", ex: { jp: "うたを ききます。", reading: "우타오 키키마스.", ko: "노래를 들어요." } },
+        { id: "ryokou", jp: "りょこう", reading: "료코오", ko: "여행", ex: { jp: "りょこうに いきます。", reading: "료코오니 이키마스.", ko: "여행을 가요." } },
+        { id: "shumi", jp: "しゅみ", reading: "슈미", ko: "취미", ex: { jp: "しゅみは なんですか。", reading: "슈미와 난데스카.", ko: "취미는 뭐예요?" } },
+        { id: "manga", jp: "まんが", reading: "만가", ko: "만화", ex: { jp: "まんがを よみます。", reading: "만가오 요미마스.", ko: "만화를 읽어요." } },
+        { id: "jitensha", jp: "じてんしゃ", reading: "지텐샤", ko: "자전거", ex: { jp: "じてんしゃで いきます。", reading: "지텐샤데 이키마스.", ko: "자전거로 가요." } },
+        { id: "karaoke", jp: "カラオケ", reading: "카라오케", ko: "노래방", ex: { jp: "カラオケに いきます。", reading: "카라오케니 이키마스.", ko: "노래방에 가요." } },
+      ],
+      "감정": [
+        { id: "ureshii", jp: "うれしい", reading: "우레시이", ko: "기쁘다", ex: { jp: "あえて うれしいです。", reading: "아에테 우레시이데스.", ko: "만나서 기뻐요." } },
+        { id: "kanashii", jp: "かなしい", reading: "카나시이", ko: "슬프다", ex: { jp: "とても かなしいです。", reading: "토테모 카나시이데스.", ko: "정말 슬퍼요." } },
+        { id: "sabishii", jp: "さびしい", reading: "사비시이", ko: "외롭다", ex: { jp: "ともだちが いなくて さびしいです。", reading: "토모다치가 이나쿠테 사비시이데스.", ko: "친구가 없어서 외로워요." } },
+        { id: "kowai", jp: "こわい", reading: "코와이", ko: "무섭다", ex: { jp: "よるは すこし こわいです。", reading: "요루와 스코시 코와이데스.", ko: "밤은 조금 무서워요." } },
+        { id: "bikkuri", jp: "びっくり", reading: "빅쿠리", ko: "깜짝", ex: { jp: "びっくりしました。", reading: "빅쿠리시마시타.", ko: "깜짝 놀랐어요." } },
+        { id: "shinpai", jp: "しんぱい", reading: "신파이", ko: "걱정", ex: { jp: "しんぱい しないでください。", reading: "신파이 시나이데 쿠다사이.", ko: "걱정하지 마세요." } },
+        { id: "kinchou", jp: "きんちょう", reading: "킨쵸오", ko: "긴장", ex: { jp: "きんちょうします。", reading: "킨쵸오시마스.", ko: "긴장돼요." } },
+        { id: "tanoshimi", jp: "たのしみ", reading: "타노시미", ko: "기대", ex: { jp: "たのしみに しています。", reading: "타노시미니 시테이마스.", ko: "기대하고 있어요." } },
+        { id: "hazukashii", jp: "はずかしい", reading: "하즈카시이", ko: "부끄럽다", ex: { jp: "ちょっと はずかしいです。", reading: "쵸토 하즈카시이데스.", ko: "조금 부끄러워요." } },
+        { id: "okoru", jp: "おこる", reading: "오코루", ko: "화내다", ex: { jp: "おこらないでください。", reading: "오코라나이데 쿠다사이.", ko: "화내지 마세요." } },
+      ],
+      "동사": [
+        { id: "okiru", jp: "おきる", reading: "오키루", ko: "일어나다", ex: { jp: "まいにち ろくじに おきます。", reading: "마이니치 로쿠지니 오키마스.", ko: "매일 6시에 일어나요." } },
+        { id: "hashiru", jp: "はしる", reading: "하시루", ko: "달리다", ex: { jp: "こうえんを はしります。", reading: "코오엔오 하시리마스.", ko: "공원을 달려요." } },
+        { id: "oyogu", jp: "およぐ", reading: "오요구", ko: "수영하다", ex: { jp: "うみで およぎます。", reading: "우미데 오요기마스.", ko: "바다에서 수영해요." } },
+        { id: "utau", jp: "うたう", reading: "우타우", ko: "노래하다", ex: { jp: "みんなで うたいます。", reading: "민나데 우타이마스.", ko: "다 같이 노래해요." } },
+        { id: "odoru", jp: "おどる", reading: "오도루", ko: "춤추다", ex: { jp: "おんがくに あわせて おどります。", reading: "온가쿠니 아와세테 오도리마스.", ko: "음악에 맞춰 춤춰요." } },
+        { id: "matsu", jp: "まつ", reading: "마츠", ko: "기다리다", ex: { jp: "えきで まちます。", reading: "에키데 마치마스.", ko: "역에서 기다려요." } },
+        { id: "tsukau", jp: "つかう", reading: "츠카우", ko: "사용하다", ex: { jp: "この アプリを つかいます。", reading: "코노 아푸리오 츠카이마스.", ko: "이 앱을 사용해요." } },
+        { id: "tsukuru", jp: "つくる", reading: "츠쿠루", ko: "만들다", ex: { jp: "ケーキを つくります。", reading: "케에키오 츠쿠리마스.", ko: "케이크를 만들어요." } },
+        { id: "shiraberu", jp: "しらべる", reading: "시라베루", ko: "찾아보다", ex: { jp: "ネットで しらべます。", reading: "넷토데 시라베마스.", ko: "인터넷에서 찾아봐요." } },
+        { id: "wasureru", jp: "わすれる", reading: "와스레루", ko: "잊다", ex: { jp: "なまえを わすれました。", reading: "나마에오 와스레마시타.", ko: "이름을 잊어버렸어요." } },
+      ],
+      "형용사": [
+        { id: "amai", jp: "あまい", reading: "아마이", ko: "달다", ex: { jp: "この ケーキは あまいです。", reading: "코노 케에키와 아마이데스.", ko: "이 케이크는 달아요." } },
+        { id: "karai", jp: "からい", reading: "카라이", ko: "맵다", ex: { jp: "カレーは すこし からいです。", reading: "카레에와 스코시 카라이데스.", ko: "카레는 조금 매워요." } },
+        { id: "suppai", jp: "すっぱい", reading: "습파이", ko: "시다", ex: { jp: "レモンは すっぱいです。", reading: "레몬와 습파이데스.", ko: "레몬은 시어요." } },
+        { id: "atatakai", jp: "あたたかい", reading: "아타타카이", ko: "따뜻하다", ex: { jp: "きょうは あたたかいです。", reading: "쿄오와 아타타카이데스.", ko: "오늘은 따뜻해요." } },
+        { id: "tsumetai", jp: "つめたい", reading: "츠메타이", ko: "차갑다", ex: { jp: "つめたい のみものを のみます。", reading: "츠메타이 노미모노오 노미마스.", ko: "차가운 음료를 마셔요." } },
+        { id: "hiroi", jp: "ひろい", reading: "히로이", ko: "넓다", ex: { jp: "この へやは ひろいです。", reading: "코노 헤야와 히로이데스.", ko: "이 방은 넓어요." } },
+        { id: "semai", jp: "せまい", reading: "세마이", ko: "좁다", ex: { jp: "みちが せまいです。", reading: "미치가 세마이데스.", ko: "길이 좁아요." } },
+        { id: "omoi", jp: "おもい", reading: "오모이", ko: "무겁다", ex: { jp: "かばんが おもいです。", reading: "카방가 오모이데스.", ko: "가방이 무거워요." } },
+        { id: "karui", jp: "かるい", reading: "카루이", ko: "가볍다", ex: { jp: "かばんが かるいです。", reading: "카방가 카루이데스.", ko: "가방이 가벼워요." } },
+        { id: "benri", jp: "べんり", reading: "벤리", ko: "편리하다", ex: { jp: "スマホは べんりです。", reading: "스마호와 벤리데스.", ko: "스마트폰은 편리해요." } },
+      ],
+      "장소·교통": [
+        { id: "densha", jp: "でんしゃ", reading: "덴샤", ko: "전철", ex: { jp: "でんしゃに のります。", reading: "덴샤니 노리마스.", ko: "전철을 타요." } },
+        { id: "chikatetsu", jp: "ちかてつ", reading: "치카테츠", ko: "지하철", ex: { jp: "ちかてつで いきます。", reading: "치카테츠데 이키마스.", ko: "지하철로 가요." } },
+        { id: "hikouki", jp: "ひこうき", reading: "히코오키", ko: "비행기", ex: { jp: "ひこうきに のります。", reading: "히코오키니 노리마스.", ko: "비행기를 타요." } },
+        { id: "kuukou", jp: "くうこう", reading: "쿠우코오", ko: "공항", ex: { jp: "くうこうは おおきいです。", reading: "쿠우코오와 오오키이데스.", ko: "공항은 커요." } },
+        { id: "kippu", jp: "きっぷ", reading: "킵푸", ko: "표", ex: { jp: "きっぷを かいます。", reading: "킵푸오 카이마스.", ko: "표를 사요." } },
+        { id: "michi", jp: "みち", reading: "미치", ko: "길", ex: { jp: "この みちは しずかです。", reading: "코노 미치와 시즈카데스.", ko: "이 길은 조용해요." } },
+        { id: "kouen", jp: "こうえん", reading: "코오엔", ko: "공원", ex: { jp: "こうえんで あそびます。", reading: "코오엔데 아소비마스.", ko: "공원에서 놀아요." } },
+        { id: "byouin", jp: "びょういん", reading: "뵤오인", ko: "병원", ex: { jp: "びょういんに いきます。", reading: "뵤오인니 이키마스.", ko: "병원에 가요." } },
+        { id: "ginkou", jp: "ぎんこう", reading: "긴코오", ko: "은행", ex: { jp: "ぎんこうは どこですか。", reading: "긴코오와 도코데스카.", ko: "은행은 어디예요?" } },
+        { id: "suupaa", jp: "スーパー", reading: "스우파아", ko: "슈퍼마켓", ex: { jp: "スーパーで かいます。", reading: "스우파아데 카이마스.", ko: "슈퍼에서 사요." } },
+      ],
+      "몸·건강": [
+        { id: "atama", jp: "あたま", reading: "아타마", ko: "머리", ex: { jp: "あたまが いたいです。", reading: "아타마가 이타이데스.", ko: "머리가 아파요." } },
+        { id: "kao", jp: "かお", reading: "카오", ko: "얼굴", ex: { jp: "かおを あらいます。", reading: "카오오 아라이마스.", ko: "얼굴을 씻어요." } },
+        { id: "mimi", jp: "みみ", reading: "미미", ko: "귀", ex: { jp: "みみが かゆいです。", reading: "미미가 카유이데스.", ko: "귀가 가려워요." } },
+        { id: "kuchi", jp: "くち", reading: "쿠치", ko: "입", ex: { jp: "くちを あらいます。", reading: "쿠치오 아라이마스.", ko: "입을 헹궈요." } },
+        { id: "karada", jp: "からだ", reading: "카라다", ko: "몸", ex: { jp: "からだに いいですよ。", reading: "카라다니 이이데스요.", ko: "몸에 좋아요." } },
+        { id: "koe", jp: "こえ", reading: "코에", ko: "목소리", ex: { jp: "こえが おおきいです。", reading: "코에가 오오키이데스.", ko: "목소리가 커요." } },
+        { id: "byouki", jp: "びょうき", reading: "뵤오키", ko: "병", ex: { jp: "びょうきに なりました。", reading: "뵤오키니 나리마시타.", ko: "병에 걸렸어요." } },
+        { id: "kusuri", jp: "くすり", reading: "쿠스리", ko: "약", ex: { jp: "くすりを のみます。", reading: "쿠스리오 노미마스.", ko: "약을 먹어요." } },
+        { id: "netsu", jp: "ねつ", reading: "네츠", ko: "열", ex: { jp: "ねつが あります。", reading: "네츠가 아리마스.", ko: "열이 있어요." } },
+        { id: "nodo", jp: "のど", reading: "노도", ko: "목", ex: { jp: "のどが かわきました。", reading: "노도가 카와키마시타.", ko: "목이 말라요." } },
+      ],
+      "계절·날씨": [
+        { id: "shuumatsu", jp: "しゅうまつ", reading: "슈우마츠", ko: "주말", ex: { jp: "しゅうまつは ひまです。", reading: "슈우마츠와 히마데스.", ko: "주말은 한가해요." } },
+        { id: "tanjoubi", jp: "たんじょうび", reading: "탄죠오비", ko: "생일", ex: { jp: "たんじょうびは いつですか。", reading: "탄죠오비와 이츠데스카.", ko: "생일은 언제예요?" } },
+        { id: "kisetsu", jp: "きせつ", reading: "키세츠", ko: "계절", ex: { jp: "すきな きせつは なんですか。", reading: "스키나 키세츠와 난데스카.", ko: "좋아하는 계절은 뭐예요?" } },
+        { id: "tenki", jp: "てんき", reading: "텐키", ko: "날씨", ex: { jp: "いい てんきですね。", reading: "이이 텐키데스네.", ko: "날씨 좋네요." } },
+        { id: "sora", jp: "そら", reading: "소라", ko: "하늘", ex: { jp: "そらが あおいです。", reading: "소라가 아오이데스.", ko: "하늘이 파래요." } },
+        { id: "yuugata", jp: "ゆうがた", reading: "유우가타", ko: "저녁 무렵", ex: { jp: "ゆうがたは すずしいです。", reading: "유우가타와 스즈시이데스.", ko: "저녁 무렵은 선선해요." } },
+        { id: "haru", jp: "はる", reading: "하루", ko: "봄", ex: { jp: "はるが すきです。", reading: "하루가 스키데스.", ko: "봄을 좋아해요." } },
+        { id: "natsu", jp: "なつ", reading: "나츠", ko: "여름", ex: { jp: "なつは あついです。", reading: "나츠와 아츠이데스.", ko: "여름은 더워요." } },
+        { id: "aki", jp: "あき", reading: "아키", ko: "가을", ex: { jp: "あきは すずしいです。", reading: "아키와 스즈시이데스.", ko: "가을은 선선해요." } },
+        { id: "fuyu", jp: "ふゆ", reading: "후유", ko: "겨울", ex: { jp: "ふゆは さむいです。", reading: "후유와 사무이데스.", ko: "겨울은 추워요." } },
+      ],
+    };
+
+    const VOCAB = (() => {
+      const cats = Object.keys(VOCAB_GROUPS);
+      const out = [];
+      const max = Math.max(...cats.map((c) => VOCAB_GROUPS[c].length));
+      // Interleave categories so each daily 5-word set mixes different themes.
+      for (let i = 0; i < max; i++) {
+        for (const c of cats) {
+          const item = VOCAB_GROUPS[c][i];
+          if (item) out.push({ ...item, cat: c });
+        }
+      }
+      return out;
+    })();
+    const VOCAB_PER_DAY = 5;
+
+    // Estimate strokes: standard Japanese stroke order, viewBox 0 0 100 100.
+    // Stroke path data from KanjiVG (C) Ulrich Apel — https://kanjivg.tagaini.net — CC BY-SA 3.0
+    // (dakuten ゛ = 2 short strokes, handakuten ゜ = small circle, appended after the base glyph strokes)
+    const KANA_STROKES = {"あ":["M28.4,30.3c0.8,0.8,2.5,1.7,4.8,1.6c7.9,-0.2,18.3,-1.9,27.1,-3.9c1.4,-0.3,4.2,-0.8,6.1,-0.5","M45.7,16.2c0.8,0.9,1.7,3,1.3,4.8c-3.4,15.4,-5.7,35,-4.7,49.2c0.4,5.2,1.7,10,3.1,12.5","M60.2,40.5c0.7,1,1.1,4,0.5,5.6c-4.2,11.2,-10.3,21.8,-23.3,32.8c-6.3,5.3,-14.6,3.4,-14.9,-7.7c-0.3,-10,12.3,-21.2,29.7,-24.5c11.4,-2.2,24.8,1.3,28,11.7c3.7,12.1,-3.4,24.2,-19.2,28"],"い":["M19.7,27.2c1.8,2,2.4,4.3,2,6.8c-2.8,17.6,-0.9,29.4,7.3,38c5.6,5.9,5.7,2.9,6.5,-4.8","M66.9,33.5c8.7,7.4,16.3,17.3,16.9,31"],"う":["M38.5,14.2c5.2,1.9,8.8,2.8,11.8,2.8c7.6,0,7.3,1,-0.3,5","M30.3,38.9c1.9,1,3.8,2.6,7.8,1.3c4,-1.4,11.7,-6.5,17,-6.4c5.3,0.1,9.4,4.6,9.4,16.5c0,14.2,-7.6,27.7,-22.4,37.8"],"え":["M37.2,12.2c5.2,1.9,9.2,2.8,13,2.8c7.6,0,7.3,1,-0.3,5","M29.8,41.4c1.7,1.1,4.1,1.6,6.8,0.6c3,-1.2,15.6,-7.2,19.5,-9.1c3.9,-1.8,7.6,0,4,4.2c-11.2,13.1,-25,28.9,-36.2,40.7c-3,3.1,-0.5,3.2,1.4,1.3c12.4,-13,16.6,-18.5,21.7,-18.5c6.5,0,3.2,15.4,6.2,20.5c3,5.2,17.5,3.4,24,1.9"],"お":["M21,32.2c1.3,0.9,3.3,2.2,5.5,1.9c2.2,-0.2,18,-4.7,19.4,-5.3c1.4,-0.6,3.7,-1.1,5.4,-1.8","M38.1,14.8c2.1,0.9,3.3,4,2.9,6.8c-2.3,14.8,-3.1,41.8,-2.1,53.6c0.7,7.9,-0.6,9.6,-6.5,6.5c-4.7,-2.4,-12.6,-7.3,-12.6,-11.4c0,-6.9,22.4,-21.7,41.1,-21.7c15.8,0,22.9,7.6,22.9,15.8c0,7.6,-8.6,17.3,-24.5,19.3","M67,20.3c4.9,2.4,8.1,5.4,9.7,7.6c2.1,2.8,0.3,4.1,-1,4.6"],"か":["M22.6,35.4c1.7,1.5,4.3,2.1,7.9,0.9c23.4,-7.8,27.1,-3.8,27.1,7c0,8.6,-1.1,16,-3.9,23.2c-7,18.1,-10,16,-14.8,10","M44.5,16.1c0.9,1.3,1.2,4.3,0.5,6.5c-4.6,14,-16.5,37.6,-18,40.3c-2.9,5.3,-5.9,10.9,-8.6,14.9","M71,29c6.9,6.3,12.2,14.4,13.8,22.8"],"き":["M28,27.8c1.7,0.7,4.3,1,5.4,0.8c6.2,-0.9,20.4,-4.1,24.3,-5.5c2,-0.7,3.2,-1.1,4.5,-1.9","M33.3,44.7c1.8,0.8,4.6,1.1,5.8,0.9c6.6,-1,21.9,-4.7,26,-6.2c2.1,-0.8,3.4,-1.3,4.8,-2.2","M38.5,13c1.4,0.8,2.9,2.7,3.7,4.7c5,12.6,14.7,26.8,24.2,37.4c7,7.8,8.4,8.6,-5.5,3.6","M31,76.4c9.7,8.9,25,7.9,35,4.6"],"く":["M55.7,13.8c0.5,1.5,0.3,5,-0.9,6.8c-6.2,8.8,-13.1,17.5,-17.1,22.5c-3.7,4.6,-3.5,6.4,-0.8,10.1c5,6.9,11.7,17.2,16.2,25c1.4,2.4,2.5,4.4,4.1,7.9"],"け":["M22.6,18.1c1.1,1.4,2.4,3.4,1.9,5.9c-2.8,14.6,-6,27.1,-4.5,40.9c1.9,17.3,2.1,4.4,6.2,-3.2","M49.2,35.4c1.9,1.3,3.9,1.7,6.3,1.4c7.6,-1.1,14.1,-2.4,18.9,-3.7c2.5,-0.7,4.8,-1,6.3,-1","M65.8,13.2c2,1.3,2.6,3.1,2.6,4.7c0,10.7,0.1,18.7,0.1,27.6c0,19,-0.6,28.3,-11.5,38.8"],"こ":["M31.9,24.5c1,0.8,2.7,1.8,5.5,1.4c7,-1.1,12.9,-2.3,20.5,-2.4c14.2,-0.1,5.4,4.6,-5.3,8.3","M27.5,62.5c2.1,13.3,14,16.5,28.4,15.4c6,-0.5,10.9,-1.1,16.2,-2.6"],"さ":["M24.8,35.7c2.2,1.2,4.9,1.3,7.6,1c8.1,-1.1,26.3,-7.1,31.3,-9.6c2.6,-1.2,3.5,-1.8,5.8,-3.2","M38.1,12.7c1.4,0.8,3.3,2.7,4.1,4.7c5,12.6,14,25.3,24.7,36.2c7.3,7.5,5.9,9.2,-5.5,2.9","M32.3,73.9c4.1,10.8,19.2,11.5,35.2,6.9"],"し":["M35.9,16.1c1.1,2.9,0.9,6.2,0.3,9.4c-1.9,12.4,-2.8,24.3,-2.8,35.9c0,25.1,18.2,27.6,41.7,15.8"],"す":["M14.2,34.1c2.6,1.9,6.4,1.4,11.7,0.2c14.8,-3.2,33.2,-4.9,42.8,-6c6.4,-0.7,10.9,-0.6,16.3,0.1","M52.9,12.3c1.8,1.4,2.5,3,2.5,5.4c0,9.5,0,32.2,0,37.4c0,13.4,-14.3,15,-14.3,1.6c0,-13.1,16.5,-13,16.5,5.9c0,12.2,-7.1,19.7,-14.7,26"],"せ":["M15.1,45.8c2.6,2.2,6.3,1.4,11.7,0.5c17.4,-3.1,30.3,-5.2,43.2,-7c6.4,-0.9,10.9,-1.1,16.3,-0.3","M64,16.3c1.8,1.4,2.5,3,2.5,5.4c0,9.5,0,16.4,0,21.6c0,23.5,-5.3,21.3,-10.9,17.4","M32.7,24.1c1.8,1.4,2.5,3,2.5,5.4c0,9.5,0,26,0,31.2c0,13.3,5.9,17.9,18.5,17.9c9.4,0,12.6,0.1,20.7,-1.5"],"そ":["M35.2,20.2c1.7,1.1,4.6,1,6.9,0.3c6,-1.6,12.2,-3.4,17.8,-4.9c4.2,-1.1,6.6,1.9,3.3,4.8c-11.1,10,-28.6,22.4,-36.7,27.8c-5.7,3.8,-5.4,5.3,1.3,3.6c15.7,-4.1,33,-8,46,-9.5c8.6,-1,8.8,0.1,0.5,1.3c-14.5,2,-31.5,13.1,-31.5,24.3c0,11.8,10.7,18.7,28.9,15.2"],"た":["M22.4,32.5c1.3,0.6,3.6,1.4,5.9,1c6,-0.9,14.9,-2.6,22.8,-4.4c2.4,-0.5,4.9,-1.4,7,-2.2","M41.3,15.5c0.7,1.1,0.8,3.3,0.3,4.8c-5.8,19.2,-11.7,33.4,-17.3,48c-1.2,3.3,-4.4,10.8,-5.5,13.4","M51.7,48.9c11.4,-2.5,16.7,-3.4,21.7,-2.9c13.9,1.5,-1,2.1,-3.9,4.5","M49.7,75.5c4,6.4,13.1,7.4,31.7,5.2"],"ち":["M22.5,29.9c1.3,0.6,3.6,1.4,5.9,1c6,-0.9,16.7,-3.8,24.7,-5.5c2.4,-0.5,4.9,-1.4,7,-2.2","M41.9,14.3c0.7,1.1,0.7,3.3,0.3,4.8c-2.8,13.8,-3.9,20.7,-7.7,35.4c-3,11.6,-4.9,10.2,3.3,4c7.6,-5.7,18.1,-8.7,26.1,-8.7c7.9,0,13.4,5.4,13.3,13.3c-0.1,12.4,-15.1,18.9,-27.4,21.3"],"つ":["M12.8,41.1c1.7,1.5,4.3,1.9,7.4,0.6c16.4,-7,27.5,-10.2,41.2,-10c11.5,0.2,21.1,6.6,21,17.6c-0.2,17.2,-22.7,26.3,-41.3,29.4"],"て":["M18.8,24.2c1.7,1.5,4.1,1.8,7.4,1.3c20,-3.2,30.3,-4.7,46,-7.7c11.3,-2.1,11.9,-0.8,0.3,1.3c-16.4,2.9,-31,17.5,-31,34.5c0,18.8,16.4,27.8,32.3,27.8"],"と":["M32.6,16.9c1.6,0.7,3.3,2.4,3.8,4.9c0.5,2.5,4.4,22.9,4.9,25.8","M71.7,23.4c0.2,1.7,0,3.8,-2.1,5.3c-5.8,4.2,-12.1,7.8,-20.9,14c-11.8,8.4,-19.8,16.9,-19.8,25.2c0,9.3,7.8,12.7,24.7,12.7c5.7,0,13.5,-0.1,19.8,-1.1"],"な":["M21,26.6c1.1,0.5,3,1,5,1c5.1,-0.1,10,-0.9,15.2,-2.2c4.4,-1.1,8.4,-2.9,10.4,-3.9","M39.4,12.8c0.6,0.8,0.5,2.3,0.3,3.4c-2.7,13,-7.3,24.4,-13.1,34.7c-1.9,3.4,-3.9,6.6,-6,9.8","M66.3,21.3c6.3,2.3,11.6,5.2,13.5,8.7c3.7,6.8,-0.2,3.1,-3.2,3.6","M63.2,40.9c-0.9,1.7,-2,4.8,-1.7,7.6c0.6,6.4,1.4,12,1.4,18.9c0,18.3,-25.6,18.1,-25.6,8.6c0,-5.2,7.6,-7.6,12.7,-7.6c8,0,19.7,3,27.3,10.6"],"に":["M22.5,20.9c1.1,1.4,1.5,3.4,1,5.9c-2.8,14.6,-8.3,29.8,-6.8,43.7c1.9,17.3,4.1,5.3,7.8,-3.2","M48.8,28.1c0.9,0.7,2.2,1.4,4.7,1.2c6.4,-0.6,13.8,-3,20.2,-3.1c12.1,-0.1,1.4,3.4,-7.7,6.7","M48.2,62.4c1.6,11.9,10.9,14.7,22.2,13.7c4.7,-0.4,8.2,-0.7,13.1,-1.9"],"ぬ":["M23.3,26.1c1.8,1.3,2.7,3,3.1,5.4c1.7,11.2,3.8,21.9,7.8,31.8c1.6,4,3.6,7.6,6.3,11.4","M52.4,17.7c0.8,1.9,1,3.5,0.6,5.4c-2.9,13.8,-12.1,36.5,-16.6,44.6c-10.9,19.3,-18.9,1.1,-18.9,-4.1c0,-20.8,40.1,-40.6,57.2,-27.1c7,5.5,9,13.4,8.4,21.4c-1.8,24.5,-30.2,26,-30.2,15.5c0,-8.6,15.9,-6.5,24.9,-1c2.8,1.8,6.7,4.8,8.7,6.9"],"ね":["M30.5,13.3c1.5,1.5,1.9,2.9,1.7,5.4c-0.9,10.9,-1.9,29,-2.3,48.7c-0.1,4.2,-0.2,8.5,-0.2,12.8","M15.7,34.8c1.5,0.8,3,1.3,5.2,0.7c2,-0.5,7.2,-2.1,11.3,-3.7c5.7,-2.2,6.3,-1.3,2.9,3.3c-5.1,6.9,-11.9,15.9,-17,24.6c-5.1,8.8,-3.2,7.6,1.8,2.8c17.5,-17.1,35.3,-35.9,49.7,-35.9c10.4,0,11.8,10.3,11.8,29.8c0,26.3,-27.7,22.8,-27.7,14.9c0,-8.8,17.2,-7.2,25.7,-1.7c2.5,1.6,5.4,4.5,6.9,6.2"],"の":["M49.4,26.3c0.9,1.4,1.2,3.8,0.8,6.1c-1.6,8.7,-6.3,22.9,-9.9,30.4c-8.8,18.6,-15.2,13.5,-22.4,-1.8c-8.4,-17.9,21.6,-44.8,46.4,-37c29.7,9.3,25.7,50.1,-4.4,55.9"],"は":["M22.5,16.5c1.1,1.4,2,3.7,1.5,6.1c-3.2,16.2,-6.4,33.4,-3.7,50.3c2.3,14.2,1,1.8,5.2,-5.7","M45.5,34.8c2.2,1.4,4.4,2,7.2,1.6c8.6,-1.3,16,-2.7,21.5,-4.2c2.9,-0.8,5.5,-1.2,7.2,-1.2","M64,15.1c2.1,1.9,2.6,3.8,2.6,6c0,2.2,1.4,35.4,1.4,44c0,20.6,-28.1,18,-28.1,9.6c0,-8.9,21.9,-5.2,27.1,-2.6c5.2,2.5,11,7.6,12.3,8.6"],"ひ":["M18.3,23c1.1,0.8,3.4,2.1,6,1.3c2.5,-0.8,6.7,-2.2,10.4,-4.1c5.5,-2.9,7.7,-0.9,3.9,3.7c-24.9,29.9,-21.8,53.7,-1.4,57.7c16.6,3.3,34.5,-15,32.7,-51.8c-0.7,-13.3,-0.2,-13.6,3.8,-1.6c3.4,10.4,9.4,19,14.8,24.3"],"ふ":["M39.1,14.3c3.3,3.1,6.9,4.9,11.7,5.6c8.8,1.3,3.2,3.1,-1.7,5.6","M40,43c1.7,4.2,6.9,8.6,13.1,16.1c9.7,11.7,0.4,27.5,-17.6,19.8","M15.1,67.3c0.7,3.7,1.7,7.4,4.6,9.3c1.1,0.7,0.1,-3.1,12.2,-8.4","M73.5,56.8c4.7,3.1,9.4,6.9,10.4,8.1c6.2,7.8,-0.2,4.2,-4.2,6.5"],"へ":["M13.8,44.7c2.1,1.5,4.3,1.8,6.4,-0.3c3.3,-3.3,6.8,-6,10.3,-9.6c5,-5.3,7.8,-4.4,12,-0.8c11.1,9.3,27.9,23,30.6,25.1c2.8,2.1,11.3,9.5,12.7,10.7"],"ほ":["M22.5,17.2c1.1,1.4,2,3.7,1.5,6.1c-3.2,16.2,-6.4,34.3,-3.7,51.3c2.3,14.2,1,1.8,5.2,-5.7","M48.7,19.4c1.7,1.2,3.5,1.6,5.6,1.3c6.8,-1.1,12.6,-2.2,16.9,-3.4c2.3,-0.6,4.3,-1,5.6,-1","M49.4,40.6c2,1.3,4.1,1.8,6.6,1.4c7.9,-1.2,14.5,-2.2,19.5,-3.6c2.6,-0.7,5.2,-1.1,6.8,-1.1","M66.5,21.1c1.3,1.5,1.5,3.8,1.5,6c0,2.2,1.8,32.2,1.8,40.8c0,16.1,-27.4,15.7,-27.4,7.3c0,-8.9,19.6,-7.2,27.1,-2.6c4.9,3,11,7.6,12.3,8.6"],"ま":["M27.4,29.6c2,1.1,4.1,1.4,6.6,1.2c10.6,-1,23.8,-2.9,31.8,-4.4c2.6,-0.5,5,-0.4,6.5,-0.4","M31,47.6c2.2,1.5,4.5,1.6,7.3,1.2c8.7,-1.3,16.4,-2.8,24.8,-4.7c3,-0.7,5.8,-1.2,7.5,-1.2","M51.2,12.8c1.4,1.7,1.7,4.2,1.7,6.6c0,2.4,0.4,40.3,0.4,49.8c0,19.5,-27.6,18.3,-27.6,9c0,-9.9,23.7,-9.1,35.4,-2.9c5.6,3,10.6,5.9,13.6,8.4"],"み":["M29.8,23.9c1.7,1.6,3.7,1.6,6.3,1.1c3.6,-0.6,7,-1.6,10.9,-2.9c3.9,-1.3,5.7,-0.1,4.1,4.7c-1.6,4.8,-6.1,16,-11,27.6c-12.5,29.8,-26.8,26.8,-26.8,17.1c0,-13.1,18.8,-14.1,30.3,-12.4c17,2.5,27.5,6.1,40.7,13.1","M72.8,50.2c0.7,2.2,0.4,4,0,5.7c-1.9,7.4,-6.9,22.9,-20.3,31"],"む":["M18,29c1.9,1.4,3.9,1.5,6.2,1.1c7.5,-1.3,14.1,-2.7,21.3,-4.6c2.5,-0.6,5,-1.2,6.5,-1.2","M34,14.2c1.5,1.1,2.1,2.6,1.9,4.8c-0.8,10.2,-1.4,19,-3.7,32c-3.3,18.8,-17.7,15.6,-17.1,6.8c0.5,-7.1,5.7,-11.8,11.6,-12.4c4.6,-0.5,13.1,1.8,5.4,13.8c-11.6,18,-10.5,22.5,4.7,23.4c10.1,0.6,17.7,0.7,26.1,-0.8c13,-2.3,6.8,-2.4,6.8,-10.2","M72,33.3c6.3,2.9,10.7,5.5,13.7,9.3c5.7,7.6,-1.3,3.3,-4.1,4.1"],"め":["M25.2,29.1c1.6,0.9,2.2,2.8,2.3,4.8c0.5,10.7,2.5,21.6,6.7,28.8c1.3,2.2,4.9,7.8,6.7,9.5","M54.7,17.8c0.9,1.4,1.2,3.8,0.8,6.1c-2.5,13.4,-12.5,34.6,-18.4,43.3c-11.3,15.7,-15.4,12.1,-20.4,0.6c-4.9,-14.1,24.2,-38.7,49,-32.4c26.7,7.6,22,42.2,-7.3,46"],"も":["M45.1,13.5c1.7,1.7,1.7,4.1,1,7.3c-2.8,13.1,-4.6,24.4,-6.4,38.6c-2.3,18.1,-0.7,27.4,15.6,27.4c18.6,0,26.3,-12,18.4,-32.8","M24.3,31.8c1,0.8,2.6,2,5.5,1.8c10.2,-0.7,18.3,-1.9,25.4,-3.2c3.6,-0.6,5.4,-1.1,8.1,-1","M24.2,49c-1.4,3.7,0.9,6.2,7.1,6.2c8,0,16.2,-0.9,21,-1.7c1.8,-0.3,4.9,-0.9,6.9,-1.6"],"や":["M16.5,45.3c1.7,1.5,4.8,2.3,7.9,0.8c17,-8.1,32.8,-17.8,46.6,-17.7c8.3,0.1,14.7,3.8,14.6,11.3c0,7.6,-10,15.2,-22.5,16.4","M43.2,14.6c4.7,0.8,9.6,3.7,10.6,6.1c1.9,4.6,-0.9,2.2,-2.6,2.4","M27.5,22.4c2.2,1.7,3,2.6,3.6,4.8c2.4,9.6,10.2,37.7,13.5,48.2c0.6,1.9,1.7,5.7,2.6,8.6"],"ゆ":["M19.3,23.3c1.3,1.4,1.9,3.8,1.4,5.7c-2.6,10.8,-3.7,20.4,-1.9,32.1c2.5,17.3,1,3.6,3,-1.4c8.3,-20.9,25,-31.7,40.7,-31.7c15.5,0,20.1,10.4,20.1,18.6c0,25.1,-28.3,27.2,-39.4,15.4","M53.6,15.4c2.4,1.6,2.9,2.9,3.2,6.5c0.8,9.6,1.3,17.2,1.5,27c0.5,22,-5.7,29.4,-11.4,36"],"よ":["M53.4,32.5c6.9,-1.2,12.6,-2.4,17,-3.8c2.3,-0.7,4.4,-1.1,5.7,-1.1","M50.1,12.7c2.1,1.9,2.7,3.8,2.6,6c-0.7,15.6,-0.1,32,1.3,49.1c1.7,21.2,-32,19.2,-32,10.6c0,-11,24.1,-7.3,33,-3.8c7.4,3,10.6,4.5,17,9.5"],"ら":["M32.4,13.8c3.4,2.8,8.5,4,15.1,3.9c10.2,-0.2,-0.2,2.2,-1.1,3.2","M32.9,32.8c-2,4,-2.6,8,-2.9,12.1c-0.4,5.4,-0.3,11.1,-2,17.6c-2.9,11.3,1.4,4.4,2.8,3.2c10.9,-9.2,19.9,-11.6,29.9,-11.5c8.4,0.1,15.5,4.8,15.4,12.7c-0.1,12.5,-13.1,19.7,-29.8,20.6"],"り":["M35.6,23.2c1.1,1.4,2.1,3.7,1.5,6.1c-2.6,11.1,-5.8,27.2,-3.9,38.9c1.8,11.5,1.6,-0.7,5.2,-5.7","M63.6,17.2c2.1,1.9,2.6,3.8,2.6,6c0,2.2,0,24.2,0,32.8c0,15.1,-4.6,23.6,-11.6,30.4"],"る":["M31.5,18.7c1.6,1.1,4.2,2.4,7.8,1.4c3.6,-1,8.8,-2.3,14.3,-4.2c5.5,-1.9,6.9,-0.1,4,3.9c-2.9,4,-17.3,22.6,-25.5,31.2c-7.8,8.3,-12,10.9,0.7,3c14.3,-8.9,39.4,-10,39.4,12.3c0,20.6,-37.5,22.5,-37.5,11.6c0,-10.3,16.6,-8,22.4,-0.3"],"れ":["M31.6,11.9c1.4,1.3,2.6,3.4,2.3,5.9c-0.5,3.7,-2.5,40.8,-2.5,48.5c0,7.7,0.1,15.2,0.1,17.9","M15.6,37.4c1.9,1.3,3.4,1.3,6.9,0c4.1,-1.6,6,-2.4,11.9,-5c3.9,-1.7,4,0.2,2.3,3.2c-4.8,8.3,-9.6,15.4,-17.3,25.3c-6.9,9,-6.4,11.8,3,2.9c12.8,-12.3,18.7,-18.1,31.1,-29.8c5.9,-5.5,17.8,-11.1,16.6,0.8c-0.9,9.8,-1.7,20.3,-2.1,28.2c-0.9,19.9,10.6,16.5,18.5,7.9"],"ろ":["M33.9,20.1c1.4,1.8,4.2,3.3,7.8,2.3c3.6,-1,7.4,-2.1,13,-4c5.5,-2,6,-0.1,3.1,3.9c-7.2,10,-16.5,20.9,-25.2,32.3c-6.9,9,-9.8,10.4,2.6,2.1c15.9,-10.7,42.8,-12.8,42.8,7.4c0,14.3,-14.7,20.6,-29.5,23"],"わ":["M35.3,13.5c1.4,1.3,2,3.4,1.8,5.9c-0.9,10.9,-2.5,40.8,-2.5,48.5c0,7.7,-0.6,15.2,-0.6,17.9","M16.1,37.4c1.9,1.3,3.4,1.2,6.9,0c5.4,-1.8,9,-2.9,14.9,-5.5c3.9,-1.7,5.6,0,2.5,3.7c-6.2,7.3,-11.9,15.1,-20.3,25.6c-7.1,8.9,-6.9,11.2,2.8,2.6c20.1,-17.8,45.6,-32.7,58.3,-19.3c13.2,14,1.5,33.6,-21.4,39.1"],"を":["M26.2,25.6c1.5,1,2.9,1.5,5.5,1c10,-1.8,15.4,-3.1,22.7,-4.3c3.3,-0.6,5.2,-0.9,7.7,-0.7","M45.8,13.2c0.7,0.9,1.4,3,0.3,5.2c-4.2,9.3,-9.2,19,-15.7,27.8c-8.5,11.3,-8.5,10.3,1.9,2.3c8.3,-6.3,21.8,-11.1,21,18.2","M76.2,36.6c0.6,1.6,0,3.7,-2.8,5.3c-2.8,1.6,-45.5,22.2,-41.1,35.1c3,8.7,16.4,8.4,27.5,7.1c4.1,-0.5,8.4,-1,11.4,-1.6"],"ん":["M51.7,15.1c0.7,1.6,1,5.3,-0.3,7.6c-6.4,10.3,-25,39.9,-31.1,49.9c-8.3,13.5,-7,14.9,1.4,1.1c16.4,-26.9,29.4,-21.8,29.4,-6.2c0,22.9,17.4,24.3,31.4,-4.6"],"ア":["M21.6,24.1c2.2,1.4,3.7,1.3,7.8,0.7c10.5,-1.6,34.7,-5,44.3,-6.2c4.8,-0.6,7.3,1.9,2.4,5.5c-6.2,4.6,-12,8.7,-21.3,14.7","M48.7,37.7c0.7,1.4,0.9,3,0.5,4.8c-3.7,17,-9.1,29.2,-18.3,41.7"],"イ":["M64,15.4c0.1,1.6,-0.3,3.5,-1.5,5c-9.3,11.8,-21.8,27.2,-41.9,39.3","M51.7,40.3c0.9,1,1.1,2.8,1.1,4.2c0,1.5,0,30,0,31.8c0,1.7,-0.1,8.4,-0.1,10.8"],"ウ":["M48.9,13.4c0.9,1,1.1,2.8,1.1,4.2c0,1.5,0,9.9,0,11.6","M24.3,28.7c0.9,1,1.1,2.8,1.1,4.2c0.1,4.1,0.3,10,0.4,15c0.1,2.3,0.1,4.4,0.2,6","M26.7,32.9c17.8,-2.1,36.9,-3.9,45,-5c8,-1.1,7.6,0.8,5.7,6.3c-4.6,13.7,-18.5,39.9,-37.6,51.9"],"エ":["M29.2,32.7c2.1,0.7,4.7,0.6,6.9,0.3c7.9,-1.2,20.6,-2.6,30.9,-3.5c2.1,-0.2,4.1,-0.2,6.2,0.2","M48.9,35c0.9,1,1.2,2.8,1.1,4.2c-0.2,4.3,-0.5,11.8,-0.8,20.4c-0.1,2.1,-0.1,4.3,-0.2,6.5","M17.4,69.2c3.1,0.9,6.9,0.8,10.1,0.4c16.3,-2.3,31.7,-3.5,46.4,-3.6c3.1,0,6.6,0.4,9.6,1.7"],"オ":["M17.9,34.7c3.6,1.6,6.9,1.4,10.1,0.9c16.5,-2.5,31.6,-4.1,46.4,-5c3.1,-0.2,5.8,0.2,9.6,1.3","M55.4,15c1.2,1.4,1.5,3.6,1.5,5.6c0,7.3,-0.2,42.4,-0.2,53.8c0,18.7,-5.4,6.9,-8.5,5","M55.3,33.4c0,1.5,-1.5,3.3,-3.3,5.5c-7.2,8.7,-19.4,20.9,-31.8,30.3"],"カ":["M23.4,37.3c1.7,1.1,4.1,1.7,6.5,1.4c16.4,-2.3,30.1,-4.1,39,-5.4c6.5,-0.9,9.7,0.2,7.9,7.2c-1.9,7.6,-4.1,16.3,-8.5,26.7c-9.6,22.8,-12.9,13.3,-17.7,10.9","M51.3,15.7c0.8,1.5,1.2,3.5,0.7,6.2c-3.9,21,-14.6,41.5,-27.8,54"],"キ":["M24.8,37.2c1.6,0.6,4.4,1,6.7,0.3c10.8,-3.1,28.1,-7.5,34.4,-9.1c2.4,-0.6,6.2,-1,8.3,-0.9","M17.9,60.4c2.1,0.8,5.7,1.1,8.7,0.2c16.3,-5.1,30,-8.3,45.1,-11.9c3.1,-0.7,8.1,-1.4,10.8,-1.2","M44.8,15.4c2.3,1.6,3.1,3,3.6,5.6c1.9,12.5,5.9,41.6,7.6,54.4c0.4,2.8,0.9,7.7,1.3,10.2"],"ク":["M45.9,18c0.3,1.4,0.3,3.2,-0.5,4.7c-3.8,7.4,-7.2,14.2,-14.8,22.1","M47,26.3c2.4,0.2,5.2,-0.4,7,-0.8c5.5,-1.4,8.9,-2.2,13.9,-3.6c5.3,-1.5,6.9,-0.4,4.7,4.5c-9.5,21,-24.1,40.5,-44.6,55.5"],"ケ":["M37.6,16.4c0.4,1.7,0.4,4.1,-0.5,6c-4.4,9.5,-8.4,18,-17.3,28.1","M34.8,34.5c1.9,0.8,3.8,1,6.1,0.5c11.6,-2.5,23.4,-4.5,32.8,-6c3.3,-0.5,5.7,-0.7,8.5,-0.5","M59.1,35.7c0.4,1.7,0.5,3.9,-0.1,6c-3.3,12.6,-8.5,28.7,-22.6,40.2"],"コ":["M27.6,32.1c1.6,0.9,2.8,2,6,1.5c13.1,-2.1,27.2,-3.9,34.3,-5c8.6,-1.4,9.1,0.2,7.3,6.9c-2.5,9.8,-4.8,20.3,-6.4,32","M25.2,71c2.4,1,4,1.4,7.6,0.9c10.4,-1.4,20.8,-2.8,31,-3.1c3.7,-0.1,5.4,0,8.8,0.5"],"サ":["M15.1,40.7c2.6,1.2,4.4,1.8,8.2,1c15.8,-3,37.1,-4.9,53.7,-4.9c4,0,6.3,0.3,9.6,0.8","M33.6,21.4c1,1.3,1.1,2.3,1.1,4.4c0.2,8.3,0.3,18.6,0.7,26.5c0.1,3,0.3,6.5,0.3,8.5","M63.9,15.2c1.4,1.8,1.5,2.6,1.5,5.7c0,7.6,-0.1,8.3,-0.1,14.6c0,21.3,-8.6,39,-21.3,48.6"],"シ":["M36.6,18.1c4.7,1.4,9,5.5,10.6,7.9","M23.9,39.1c3,0.8,9.4,5,11.2,7.5","M30.3,78c3.4,0.8,6.5,0.4,9.5,-1.3c16.4,-9.4,29.7,-21.9,42.3,-39.3"],"ス":["M27.6,27c1.6,1.4,3.8,1.8,6.1,1.3c12.2,-3,22.2,-5.2,28.7,-6.8c6.4,-1.6,7.9,1.1,6,5.3c-10.3,22.1,-26,42.1,-49.1,52.5","M56,52.5c10.1,6.8,19.3,15.6,25.7,26.3"],"セ":["M15.6,45.3c2.9,1.4,4.6,2,7.9,1.3c21.6,-4.8,28.7,-6.8,46.4,-10.7c21.2,-4.6,6,7.1,-3,16.6","M38.9,17.9c1.8,2.1,2,3.2,1.9,6.1c-0.1,16.1,-0.8,29.1,-0.8,37.7c0,12.8,2.9,15.6,11.4,15.7c7.7,0.1,13,0.1,16.5,0.1c3.6,0,6.9,-0.5,9.6,-1"],"ソ":["M21.6,23.4c3.6,3.8,7.1,9.1,9.9,16.4","M76.6,19.3c1.1,2.3,1.2,4.1,0.1,7.8c-5.4,18.7,-24.1,45.4,-41.9,56.2"],"タ":["M44.8,18.1c0.4,1.6,0.4,3.7,-0.5,5.4c-4.4,8.6,-8.3,16.3,-17.1,25.4","M45.6,27.9c2.5,0.5,4.6,0,7,-0.6c5.5,-1.3,9.6,-2.4,14.6,-3.8c5.3,-1.5,7.5,0.3,5.4,5.2c-10,22.6,-20.3,40.4,-46,55","M39.8,41.9c6.2,3.2,9.7,7.2,13.5,14"],"チ":["M64,14c-0.3,2.4,-1.8,4,-3.6,4.9c-7.2,3.9,-17.1,8.9,-32.6,12.2","M17,47.2c2.6,0.8,4,1.5,7.2,1.1c20.2,-2.3,33.4,-3.9,51.5,-4.5c4.5,-0.1,7.2,0.5,10,1.4","M50.3,28.2c0.8,0.7,1.6,2.3,1.6,4.4c0,5.5,0,10.3,0,16.8c0,13.7,-4.6,27,-15.2,36"],"ツ":["M19.7,28.8c2.2,2.8,4.1,8.6,4.5,12.7","M41.9,21.8c3.1,3.2,6.1,8.7,6.4,13.7","M77.6,25.6c0.7,2.1,0.4,4.8,-0.7,7.3c-7,16.9,-19.5,37.7,-42.2,48.2"],"テ":["M33.5,19.7c1.9,1.1,4,1.5,6.7,1.1c9.7,-1.1,15.5,-2.1,22.6,-3c3.4,-0.4,5.2,-0.5,7.5,-0.2","M18.3,40.5c2.6,0.9,4.8,1,6.9,0.7c20.5,-2.8,33.9,-5.2,49.7,-5.6c5.2,-0.1,7.1,0,9.5,0.6","M53.2,39.7c0.8,0.9,1.2,2.4,1,4c-1.6,14.1,-10.7,32.1,-22.6,38.4"],"ト":["M40.4,15c1.1,1,1.9,3,1.9,5c0,24,0,49.1,0,52.9c0,3.8,0,9.6,0,12.3","M45.2,39.6c10.8,3.8,16.7,9.7,22.5,17.2"],"ナ":["M17,40.5c2.4,0.9,4.4,1.1,8.4,0.5c17.8,-2.8,34.6,-4.4,48.1,-5.2c3.4,-0.2,8.1,-0.2,10.9,0.1","M48.9,13.3c1.6,1.1,2.5,2.8,2.5,5.5c0,2.8,0.1,19.7,0.1,22.2c0,18.3,-5.5,34.5,-16.9,45.1"],"ニ":["M29.9,31.8c2.3,1.1,4,1.5,6.8,1.2c10.6,-0.8,16.8,-2.2,24.8,-2.9c2.4,-0.2,5.8,-0.1,7.7,0.1","M18.3,68.7c2.4,0.9,4.4,1.3,8.4,0.7c18.6,-3,33.5,-3.6,48.1,-3.6c3.4,0,7.3,0.9,10.2,2.2"],"ヌ":["M30.6,25.3c2.5,1.1,4.9,1.1,7.8,0.6c9.3,-1.6,17.4,-2.9,26.3,-4.6c6.1,-1.2,7.1,-0.1,4.9,5.2c-6.1,14.9,-18.9,37.2,-44.8,53.1","M41.2,42.6c11,6.2,20.5,14.1,28.1,25.8"],"ネ":["M47.1,11.4c3.1,1.9,7.3,5.4,10.1,10","M24.7,33.2c2.4,1.3,5,1.8,7.8,1.1c9.9,-2.4,19,-4.6,28.3,-6.9c6,-1.5,7.2,1.2,4.2,4.3c-10.7,11.4,-20.9,21.4,-44.8,34.8","M49.9,49.7c1.3,1.6,1.5,3.2,1.5,5.5c0,2.3,0,25.2,0,27c0,1.7,0,3.7,0,6.3","M60,49.2c11.5,5.5,18.2,10.8,22.8,17.3"],"ノ":["M66.4,23.2c0.7,1.8,0.8,4.5,0.2,6.7c-6.5,22.9,-23.3,41.1,-40,52.2"],"ハ":["M36.1,33.8c0.3,1,0.4,2.6,-0.1,3.8c-5.8,12.6,-12.2,21.9,-20.4,29.6","M60.1,33.4c11.9,8.4,21.2,20.8,25.7,30.6"],"ヒ":["M32.5,40.8c1.6,1.3,4.1,2,6.3,1.7c9.4,-1.3,15.8,-2.6,22.2,-3.9c2.8,-0.5,6.5,-0.9,8.6,-0.8","M28.4,16.2c1.3,1.2,1.7,3.1,1.7,5.6c0,2.5,-0.8,40.4,-0.8,43.3c0,8.9,3.7,13.4,12.6,13.4c5.5,0,15,0.1,19.6,0c4.6,-0.1,8.7,-0.6,12.4,-1.4"],"フ":["M22.5,27.5c1.7,1.7,3.2,1.9,6,1.5c13.3,-1.8,26.6,-4,40.1,-6.3c6.3,-1.1,9.7,2.1,6.3,8.4c-9.5,17.6,-19.5,36.3,-45.9,49.2"],"ヘ":["M14.2,45c2.6,1.4,4.9,0.6,6.4,-0.8c3.7,-3.7,8.7,-7.6,11,-10c2.9,-3,6.7,-4.8,11,-1.1c10.3,9,23,19.7,32.8,27.9c3.9,3.3,7.1,6.3,10.3,8.8"],"ホ":["M20.8,37c2.4,0.9,4.4,1.6,8.4,1.1c16.3,-1.7,26.8,-2.5,41.6,-3.6c3.4,-0.2,6.8,-0.1,10.2,0.6","M49.3,15.7c1.3,1.7,1.3,4.1,1.3,6.8c0,2.6,-0.1,42.8,-0.1,47.6c0,21.2,-5.7,10.3,-8.9,8.8","M25.1,54.5c0.5,8.5,-1.3,15.2,-5.9,20.1","M67.2,48.4c10,8.8,14.2,16.2,15.3,22.8"],"マ":["M19.7,31c1.7,1.7,3.2,1.8,6,1.5c18,-2.2,30.7,-3.7,47,-5.9c6.3,-0.8,8.6,1.5,4,7c-6.5,7.8,-16.4,18.3,-26.4,29","M39.8,54c7.7,6,15.2,14.6,18.6,24.1"],"ミ":["M38.4,18.3c9.5,2.4,18.8,5.8,22.9,9.5","M38.5,43c9.8,2.5,19.4,6.1,23.6,10","M33.5,68.8c14.4,4.1,28.4,10.1,34.6,16.6"],"ム":["M49.4,20.6c0.8,1.6,0.7,4.2,-0.3,6.3c-8.5,16.9,-14.9,28.4,-23.2,42c-3.4,5.6,-2.8,7.7,4,6.5c6.8,-1.2,42.8,-7.4,45.5,-8.1","M66.2,55.2c6.3,5.9,12.5,13.7,14.7,23.3"],"メ":["M67.3,17.5c0.8,1.6,0.4,4.1,-0.3,6.3c-7.1,20.3,-20,43.7,-41.3,57.7","M36.2,36.2c15.2,7.1,29.5,16.5,35.3,28.3"],"モ":["M25.6,24c2.3,1.1,4,1.5,6.8,1.2c10.6,-0.8,20.1,-2,30.1,-3.6c2.4,-0.4,5.8,-0.4,7.7,-0.2","M16.1,49.9c2.4,0.9,4.4,1.3,8.4,0.7c18.6,-3,31.1,-4.9,47.4,-5.6c3.4,-0.1,6.8,0.2,10.2,0.8","M44.7,27.4c1,1.5,1.3,3.3,1.3,5.6c0,6,-0.6,30.8,-0.6,32.9c0,7,2.8,10.2,9.7,10.8c4.9,0.4,11.3,0.2,15,0c4.1,-0.2,6,-0.7,8.8,-1.3"],"ヤ":["M16.5,42c1.9,1.5,5.6,2.2,9.3,1.3c17.3,-4.2,30.6,-7.2,44.8,-10.9c20.2,-5.3,1.4,13.1,-2.5,18.3","M35.3,17.8c1.5,1.3,2.3,2.4,2.9,4.8c0.6,2.3,11,48.5,11.6,51c0.6,2.4,2,8.4,2.8,11.4"],"ユ":["M27.1,32.5c2.2,1.4,4.7,1.9,8.5,1.4c12.2,-1.7,16.5,-2.2,25.3,-3.7c6.2,-1,7.1,0.1,6,5.9c-2.2,10.6,-4.5,22.5,-6,31.7","M15.6,70.5c2.5,1.4,4.4,1.9,8.4,1.4c20.8,-2.6,33,-3.6,49.7,-3.6c3.4,0,6.8,0.5,10.2,1"],"ヨ":["M26.7,27.6c2.2,1.4,4.7,1.8,8.5,1.4c12.8,-1.5,24.5,-2.8,33.4,-3.9c5.5,-0.7,6.3,0.5,6,5.9c-0.9,14.2,-1.7,28.1,-2.8,38.8","M26.8,48.5c2.2,1.4,4.7,1.8,8.5,1.4c9.6,-1.1,20.9,-2.1,28.5,-2.8c2.5,-0.2,4.8,0,7.1,0.5","M21.6,72.3c2.5,1.2,4.3,1.5,8.4,1.2c11.5,-1,26.9,-2.7,38,-2.7c3.1,0,5.2,0,8.6,0.5"],"ラ":["M35.4,19.3c1.9,1.7,4.1,2.3,7.4,2c8.4,-0.9,13.2,-1.8,19.8,-2.7c2.2,-0.3,3.8,-0.5,6,-0.2","M23.9,38.4c2.2,1.6,4.7,2.1,8.5,1.6c12.8,-1.7,28.6,-4.5,37.5,-5.8c5.5,-0.8,7.5,0.6,5.7,5.2c-6.3,17.1,-20.2,35.1,-41.5,44.6"],"リ":["M32.1,16.9c1,1.4,1.5,2.8,1.5,4.5c0,1.7,0,22.9,0,24.8c0,1.8,0,5.6,0,7.1","M65.1,14.1c1.4,1.1,2.2,2.9,2.2,4.9c0,2.1,-0.1,26.5,-0.1,30.2c0,18,-8.7,29.6,-20,37"],"ル":["M31.5,29.2c1,1.4,1.6,2.8,1.5,4.5c-1,21,-8.1,37.3,-16.1,45.4","M51.8,18c1.4,1.1,2.2,2.9,2.2,4.9c0,2.1,-0.1,43.7,-0.1,47.4c0,9.6,0.5,9.4,8.6,2.5c8.7,-7.3,15.1,-13.4,24.2,-23.5"],"レ":["M31.7,18.1c1.4,1.1,2.2,2.9,2.2,4.9c0,2.1,-0.1,46,-0.1,49.7c0,8,-0.1,7.9,8.6,3.4c12.1,-6.2,30.6,-20.6,39.7,-30.7"],"ロ":["M22.9,30.5c1.4,1.1,2,2.9,2.2,4.9c0.9,9.2,2,21.7,2.9,32c0.3,3.1,0.5,6,0.8,8.6","M25.8,33.1c8.5,-0.9,34.5,-2.9,41.9,-3.9c7.3,-1,8.8,0.5,7.7,6.1c-2,10,-3.8,20.1,-6.2,32","M29.4,71.7c4.9,-0.5,30.8,-2.8,33.5,-2.8c2.6,0,7.2,-0.2,10.6,0.2"],"ワ":["M22.9,21.7c1.4,1.1,2,2.9,2.2,4.9c0.9,9.2,0.8,7.5,1.7,17.8c0.3,3.1,0.5,6,0.8,8.6","M25.5,24.2c2.9,0.3,4.7,0.2,7.6,-0.1c12.6,-1.2,24.9,-2.1,38.2,-3.4c7.4,-0.7,8.7,0.5,7.7,6.1c-4.4,25,-18.9,43.7,-40.3,56.4"],"ヲ":["M27.7,23.1c2.2,1.6,4.7,2,8.5,1.6c11.3,-1.2,20.1,-2.4,28,-3.3c2.6,-0.3,5.1,-0.6,7.5,-0.9","M26.6,42.8c2.1,1.3,4.1,1.7,7.4,1.3c7.5,-1.1,18.3,-2.4,26.2,-3.5c2.2,-0.3,4.3,-0.6,6.2,-0.8","M71.6,21c0.8,1.8,0.6,4.3,0.1,6.4c-4.5,20.6,-21.6,43.2,-40.5,55.7"],"ン":["M24.3,22.8c5.3,2,11.6,7.8,14.4,13.1","M26.3,76.8c2.3,1.5,4.7,0.9,7.1,-0.6c18.5,-11.1,32.1,-22.6,45.5,-37.7"],"が":["M22.6,35.4c1.7,1.5,4.3,2.1,7.9,0.9c23.4,-7.8,27.1,-3.8,27.1,7c0,8.6,-1.1,16,-3.9,23.2c-7,18.1,-10,16,-14.8,10","M44.5,16.1c0.9,1.3,1.2,4.3,0.5,6.5c-4.6,14,-16.5,37.6,-18,40.3c-2.9,5.3,-5.9,10.9,-8.6,14.9","M71,29c6.9,6.3,12.2,14.4,13.8,22.8","M73.9,16.7c2.5,1.6,5.5,4.9,7.1,7.8","M79.7,12.3c2.8,1.4,6.1,4.4,7.9,7"],"ぎ":["M28,27.8c1.7,0.7,4.3,1,5.4,0.8c6.2,-0.9,20.4,-4.1,24.3,-5.5c2,-0.7,3.2,-1.1,4.5,-1.9","M33.3,44.7c1.8,0.8,4.6,1.1,5.8,0.9c6.6,-1,21.9,-4.7,26,-6.2c2.1,-0.8,3.4,-1.3,4.8,-2.2","M38.5,13c1.4,0.8,2.9,2.7,3.7,4.7c5,12.6,14.7,26.8,24.2,37.4c7,7.8,8.4,8.6,-5.5,3.6","M31,76.4c9.7,8.9,25,7.9,35,4.6","M71,17.4c2.5,1.6,5.5,4.9,7.1,7.8","M76.8,13c2.8,1.4,6.1,4.4,7.9,7"],"ぐ":["M55.7,13.8c0.5,1.5,0.3,5,-0.9,6.8c-6.2,8.8,-13.1,17.5,-17.1,22.5c-3.7,4.6,-3.5,6.4,-0.8,10.1c5,6.9,11.7,17.2,16.2,25c1.4,2.4,2.5,4.4,4.1,7.9","M67.5,27.5c2.5,1.6,5.5,4.9,7.1,7.8","M73.3,23c2.8,1.4,6.1,4.4,7.9,7"],"げ":["M22.6,18.1c1.1,1.4,2.4,3.4,1.9,5.9c-2.8,14.6,-6,27.1,-4.5,40.9c1.9,17.3,2.1,4.4,6.2,-3.2","M49.2,35.4c1.9,1.3,3.9,1.7,6.3,1.4c7.6,-1.1,14.1,-2.4,18.9,-3.7c2.5,-0.7,4.8,-1,6.3,-1","M65.8,13.2c2,1.3,2.6,3.1,2.6,4.7c0,10.7,0.1,18.7,0.1,27.6c0,19,-0.6,28.3,-11.5,38.8","M79.1,11.9c2.5,1.6,5.5,4.9,7.1,7.8","M84.9,7.4c2.8,1.4,6.1,4.4,7.9,7"],"ご":["M31.9,24.5c1,0.8,2.7,1.8,5.5,1.4c7,-1.1,12.9,-2.3,20.5,-2.4c14.2,-0.1,5.4,4.6,-5.3,8.3","M27.5,62.5c2.1,13.3,14,16.5,28.4,15.4c6,-0.5,10.9,-1.1,16.2,-2.6","M73.7,14.9c2.5,1.6,5.5,4.9,7.1,7.8","M79.6,10.4c2.8,1.4,6.1,4.4,7.9,7"],"ざ":["M24.8,35.7c2.2,1.2,4.9,1.3,7.6,1c8.1,-1.1,26.3,-7.1,31.3,-9.6c2.6,-1.2,3.5,-1.8,5.8,-3.2","M38.1,12.7c1.4,0.8,3.3,2.7,4.1,4.7c5,12.6,14,25.3,24.7,36.2c7.3,7.5,5.9,9.2,-5.5,2.9","M32.3,73.9c4.1,10.8,19.2,11.5,35.2,6.9","M73.3,13.1c2.5,1.6,5.5,4.9,7.1,7.8","M79.1,8.6c2.8,1.4,6.1,4.4,7.9,7"],"じ":["M35.9,16.1c1.1,2.9,0.9,6.2,0.3,9.4c-1.9,12.4,-2.8,24.3,-2.8,35.9c0,25.1,18.2,27.6,41.7,15.8","M58.9,24.8c2.5,1.6,5.5,4.9,7.1,7.8","M64.8,20.3c2.8,1.4,6.1,4.4,7.9,7"],"ず":["M14.2,34.1c2.6,1.9,6.4,1.4,11.7,0.2c14.8,-3.2,33.2,-4.9,42.8,-6c6.4,-0.7,10.9,-0.6,16.3,0.1","M52.9,12.3c1.8,1.4,2.5,3,2.5,5.4c0,9.5,0,32.2,0,37.4c0,13.4,-14.3,15,-14.3,1.6c0,-13.1,16.5,-13,16.5,5.9c0,12.2,-7.1,19.7,-14.7,26","M70.6,11.9c2.5,1.6,5.5,4.9,7.1,7.8","M76.5,7.4c2.8,1.4,6.1,4.4,7.9,7"],"ぜ":["M15.1,45.8c2.6,2.2,6.3,1.4,11.7,0.5c17.4,-3.1,30.3,-5.2,43.2,-7c6.4,-0.9,10.9,-1.1,16.3,-0.3","M64,16.3c1.8,1.4,2.5,3,2.5,5.4c0,9.5,0,16.4,0,21.6c0,23.5,-5.3,21.3,-10.9,17.4","M32.7,24.1c1.8,1.4,2.5,3,2.5,5.4c0,9.5,0,26,0,31.2c0,13.3,5.9,17.9,18.5,17.9c9.4,0,12.6,0.1,20.7,-1.5","M77.5,15.8c2.5,1.6,5.5,4.9,7.1,7.8","M83.4,11.4c2.8,1.4,6.1,4.4,7.9,7"],"ぞ":["M35.2,20.2c1.7,1.1,4.6,1,6.9,0.3c6,-1.6,12.2,-3.4,17.8,-4.9c4.2,-1.1,6.6,1.9,3.3,4.8c-11.1,10,-28.6,22.4,-36.7,27.8c-5.7,3.8,-5.4,5.3,1.3,3.6c15.7,-4.1,33,-8,46,-9.5c8.6,-1,8.8,0.1,0.5,1.3c-14.5,2,-31.5,13.1,-31.5,24.3c0,11.8,10.7,18.7,28.9,15.2","M75,24.5c2.5,1.6,5.5,4.9,7.1,7.8","M80.9,20.1c2.8,1.4,6.1,4.4,7.9,7"],"だ":["M22.4,32.5c1.3,0.6,3.6,1.4,5.9,1c6,-0.9,14.9,-2.6,22.8,-4.4c2.4,-0.5,4.9,-1.4,7,-2.2","M41.3,15.5c0.7,1.1,0.8,3.3,0.3,4.8c-5.8,19.2,-11.7,33.4,-17.3,48c-1.2,3.3,-4.4,10.8,-5.5,13.4","M51.7,48.9c11.4,-2.5,16.7,-3.4,21.7,-2.9c13.9,1.5,-1,2.1,-3.9,4.5","M49.7,75.5c4,6.4,13.1,7.4,31.7,5.2","M69.7,20.6c2.5,1.6,5.5,4.9,7.1,7.8","M75.6,16.2c2.8,1.4,6.1,4.4,7.9,7"],"ぢ":["M22.5,29.9c1.3,0.6,3.6,1.4,5.9,1c6,-0.9,16.7,-3.8,24.7,-5.5c2.4,-0.5,4.9,-1.4,7,-2.2","M41.9,14.3c0.7,1.1,0.7,3.3,0.3,4.8c-2.8,13.8,-3.9,20.7,-7.7,35.4c-3,11.6,-4.9,10.2,3.3,4c7.6,-5.7,18.1,-8.7,26.1,-8.7c7.9,0,13.4,5.4,13.3,13.3c-0.1,12.4,-15.1,18.9,-27.4,21.3","M68.5,20c2.5,1.6,5.5,4.9,7.1,7.8","M74.3,15.5c2.8,1.4,6.1,4.4,7.9,7"],"づ":["M12.8,41.1c1.7,1.5,4.3,1.9,7.4,0.6c16.4,-7,27.5,-10.2,41.2,-10c11.5,0.2,21.1,6.6,21,17.6c-0.2,17.2,-22.7,26.3,-41.3,29.4","M74.3,16.5c2.5,1.6,5.5,4.9,7.1,7.8","M80.2,12c2.8,1.4,6.1,4.4,7.9,7"],"で":["M18.8,24.2c1.7,1.5,4.1,1.8,7.4,1.3c20,-3.2,30.3,-4.7,46,-7.7c11.3,-2.1,11.9,-0.8,0.3,1.3c-16.4,2.9,-31,17.5,-31,34.5c0,18.8,16.4,27.8,32.3,27.8","M68.8,38.3c2.5,1.6,5.5,4.9,7.1,7.8","M74.7,33.8c2.8,1.4,6.1,4.4,7.9,7"],"ど":["M32.6,16.9c1.6,0.7,3.3,2.4,3.8,4.9c0.5,2.5,4.4,22.9,4.9,25.8","M71.7,23.4c0.2,1.7,0,3.8,-2.1,5.3c-5.8,4.2,-12.1,7.8,-20.9,14c-11.8,8.4,-19.8,16.9,-19.8,25.2c0,9.3,7.8,12.7,24.7,12.7c5.7,0,13.5,-0.1,19.8,-1.1","M77.3,13.3c2.5,1.6,5.5,4.9,7.1,7.8","M83.1,8.8c2.8,1.4,6.1,4.4,7.9,7"],"ば":["M22.5,16.5c1.1,1.4,2,3.7,1.5,6.1c-3.2,16.2,-6.4,33.4,-3.7,50.3c2.3,14.2,1,1.8,5.2,-5.7","M45.5,34.8c2.2,1.4,4.4,2,7.2,1.6c8.6,-1.3,16,-2.7,21.5,-4.2c2.9,-0.8,5.5,-1.2,7.2,-1.2","M64,15.1c2.1,1.9,2.6,3.8,2.6,6c0,2.2,1.4,35.4,1.4,44c0,20.6,-28.1,18,-28.1,9.6c0,-8.9,21.9,-5.2,27.1,-2.6c5.2,2.5,11,7.6,12.3,8.6","M77.8,14c2.5,1.6,5.5,4.9,7.1,7.8","M83.6,9.5c2.8,1.4,6.1,4.4,7.9,7"],"び":["M18.3,23c1.1,0.8,3.4,2.1,6,1.3c2.5,-0.8,6.7,-2.2,10.4,-4.1c5.5,-2.9,7.7,-0.9,3.9,3.7c-24.9,29.9,-21.8,53.7,-1.4,57.7c16.6,3.3,34.5,-15,32.7,-51.8c-0.7,-13.3,-0.2,-13.6,3.8,-1.6c3.4,10.4,9.4,19,14.8,24.3","M79.4,12.4c2.5,1.6,5.5,4.9,7.1,7.8","M85.2,7.9c2.8,1.4,6.1,4.4,7.9,7"],"ぶ":["M39.1,14.3c3.3,3.1,6.9,4.9,11.7,5.6c8.8,1.3,3.2,3.1,-1.7,5.6","M40,43c1.7,4.2,6.9,8.6,13.1,16.1c9.7,11.7,0.4,27.5,-17.6,19.8","M15.1,67.3c0.7,3.7,1.7,7.4,4.6,9.3c1.1,0.7,0.1,-3.1,12.2,-8.4","M73.5,56.8c4.7,3.1,9.4,6.9,10.4,8.1c6.2,7.8,-0.2,4.2,-4.2,6.5","M67.5,14.9c2.5,1.6,5.5,4.9,7.1,7.8","M73.4,10.4c2.8,1.4,6.1,4.4,7.9,7"],"べ":["M13.8,44.7c2.1,1.5,4.3,1.8,6.4,-0.3c3.3,-3.3,6.8,-6,10.3,-9.6c5,-5.3,7.8,-4.4,12,-0.8c11.1,9.3,27.9,23,30.6,25.1c2.8,2.1,11.3,9.5,12.7,10.7","M61.2,24.5c2.5,1.6,5.5,4.9,7.1,7.8","M67.1,20.1c2.8,1.4,6.1,4.4,7.9,7"],"ぼ":["M22.5,17.2c1.1,1.4,2,3.7,1.5,6.1c-3.2,16.2,-6.4,34.3,-3.7,51.3c2.3,14.2,1,1.8,5.2,-5.7","M48.7,19.4c1.7,1.2,3.5,1.6,5.6,1.3c6.8,-1.1,12.6,-2.2,16.9,-3.4c2.3,-0.6,4.3,-1,5.6,-1","M49.4,40.6c2,1.3,4.1,1.8,6.6,1.4c7.9,-1.2,14.5,-2.2,19.5,-3.6c2.6,-0.7,5.2,-1.1,6.8,-1.1","M66.5,21.1c1.3,1.5,1.5,3.8,1.5,6c0,2.2,1.8,32.2,1.8,40.8c0,16.1,-27.4,15.7,-27.4,7.3c0,-8.9,19.6,-7.2,27.1,-2.6c4.9,3,11,7.6,12.3,8.6","M80.3,23.9c2.5,1.6,5.5,4.9,7.1,7.8","M86.1,19.4c2.8,1.4,6.1,4.4,7.9,7"],"ぱ":["M22.5,16.5c1.1,1.4,2,3.7,1.5,6.1c-3.2,16.2,-6.4,33.4,-3.7,50.3c2.3,14.2,1,1.8,5.2,-5.7","M45.5,34.8c2.2,1.4,4.4,2,7.2,1.6c8.6,-1.3,16,-2.7,21.5,-4.2c2.9,-0.8,5.5,-1.2,7.2,-1.2","M64,15.1c2.1,1.9,2.6,3.8,2.6,6c0,2.2,1.4,35.4,1.4,44c0,20.6,-28.1,18,-28.1,9.6c0,-8.9,21.9,-5.2,27.1,-2.6c5.2,2.5,11,7.6,12.3,8.6","M83.5,22.4c-8.8,0,-8.5,-13.1,0,-13.1c9,0,8.7,13.1,0,13.1"],"ぴ":["M18.3,23c1.1,0.8,3.4,2.1,6,1.3c2.5,-0.8,6.7,-2.2,10.4,-4.1c5.5,-2.9,7.7,-0.9,3.9,3.7c-24.9,29.9,-21.8,53.7,-1.4,57.7c16.6,3.3,34.5,-15,32.7,-51.8c-0.7,-13.3,-0.2,-13.6,3.8,-1.6c3.4,10.4,9.4,19,14.8,24.3","M86.1,20.3c-8.8,0,-8.5,-13.1,0,-13.1c8.9,0,8.7,13.1,0,13.1"],"ぷ":["M39.1,14.3c3.3,3.1,6.9,4.9,11.7,5.6c8.8,1.3,3.2,3.1,-1.7,5.6","M40,43c1.7,4.2,6.9,8.6,13.1,16.1c9.7,11.7,0.4,27.5,-17.6,19.8","M15.1,67.3c0.7,3.7,1.7,7.4,4.6,9.3c1.1,0.7,0.1,-3.1,12.2,-8.4","M73.5,56.8c4.7,3.1,9.4,6.9,10.4,8.1c6.2,7.8,-0.2,4.2,-4.2,6.5","M74.2,24.4c-8.8,0,-8.5,-13.1,0,-13.1c9,0,8.7,13.1,0,13.1"],"ぺ":["M13.8,44.7c2.1,1.5,4.3,1.8,6.4,-0.3c3.3,-3.3,6.8,-6,10.3,-9.6c5,-5.3,7.8,-4.4,12,-0.8c11.1,9.3,27.9,23,30.6,25.1c2.8,2.1,11.3,9.5,12.7,10.7","M67.6,33.7c-8.8,0,-8.5,-13.1,0,-13.1c8.9,0,8.7,13.1,0,13.1"],"ぽ":["M22.5,17.2c1.1,1.4,2,3.7,1.5,6.1c-3.2,16.2,-6.4,34.3,-3.7,51.3c2.3,14.2,1,1.8,5.2,-5.7","M48.7,19.4c1.7,1.2,3.5,1.6,5.6,1.3c6.8,-1.1,12.6,-2.2,16.9,-3.4c2.3,-0.6,4.3,-1,5.6,-1","M49.4,40.6c2,1.3,4.1,1.8,6.6,1.4c7.9,-1.2,14.5,-2.2,19.5,-3.6c2.6,-0.7,5.2,-1.1,6.8,-1.1","M66.5,21.1c1.3,1.5,1.5,3.8,1.5,6c0,2.2,1.8,32.2,1.8,40.8c0,16.1,-27.4,15.7,-27.4,7.3c0,-8.9,19.6,-7.2,27.1,-2.6c4.9,3,11,7.6,12.3,8.6","M87.3,31.7c-8.8,0,-8.5,-13.1,0,-13.1c8.9,0,8.7,13.1,0,13.1"],"ガ":["M23.4,37.3c1.7,1.1,4.1,1.7,6.5,1.4c16.4,-2.3,30.1,-4.1,39,-5.4c6.5,-0.9,9.7,0.2,7.9,7.2c-1.9,7.6,-4.1,16.3,-8.5,26.7c-9.6,22.8,-12.9,13.3,-17.7,10.9","M51.3,15.7c0.8,1.5,1.2,3.5,0.7,6.2c-3.9,21,-14.6,41.5,-27.8,54","M76.1,18.1c2.5,1.6,5.5,4.9,7.1,7.8","M82,13.7c2.8,1.4,6.1,4.4,7.9,7"],"ギ":["M24.8,37.2c1.6,0.6,4.4,1,6.7,0.3c10.8,-3.1,28.1,-7.5,34.4,-9.1c2.4,-0.6,6.2,-1,8.3,-0.9","M17.9,60.4c2.1,0.8,5.7,1.1,8.7,0.2c16.3,-5.1,30,-8.3,45.1,-11.9c3.1,-0.7,8.1,-1.4,10.8,-1.2","M44.8,15.4c2.3,1.6,3.1,3,3.6,5.6c1.9,12.5,5.9,41.6,7.6,54.4c0.4,2.8,0.9,7.7,1.3,10.2","M75.1,13.9c2.5,1.8,5.5,5.4,7.1,8.6","M81,9.2c2.5,1.6,5.4,4.9,7,7.7"],"グ":["M45.9,18c0.3,1.4,0.3,3.2,-0.5,4.7c-3.8,7.4,-7.2,14.2,-14.8,22.1","M47,26.3c2.4,0.2,5.2,-0.4,7,-0.8c5.5,-1.4,8.9,-2.2,13.9,-3.6c5.3,-1.5,6.9,-0.4,4.7,4.5c-9.5,21,-24.1,40.5,-44.6,55.5","M76.8,12.4c2.5,1.6,5.5,4.9,7.1,7.8","M82.7,7.9c2.8,1.4,6.1,4.4,7.9,7"],"ゲ":["M37.6,16.4c0.4,1.7,0.4,4.1,-0.5,6c-4.4,9.5,-8.4,18,-17.3,28.1","M34.8,34.5c1.9,0.8,3.8,1,6.1,0.5c11.6,-2.5,23.4,-4.5,32.8,-6c3.3,-0.5,5.7,-0.7,8.5,-0.5","M59.1,35.7c0.4,1.7,0.5,3.9,-0.1,6c-3.3,12.6,-8.5,28.7,-22.6,40.2","M76.7,12.8c2.7,1.7,5.9,5.1,7.6,8.1","M82.7,8.4c2.8,1.5,6,4.6,7.8,7.2"],"ゴ":["M27.6,32.1c1.6,0.9,2.8,2,6,1.5c13.1,-2.1,27.2,-3.9,34.3,-5c8.6,-1.4,9.1,0.2,7.3,6.9c-2.5,9.8,-4.8,20.3,-6.4,32","M25.2,71c2.4,1,4,1.4,7.6,0.9c10.4,-1.4,20.8,-2.8,31,-3.1c3.7,-0.1,5.4,0,8.8,0.5","M77.8,14.2c2.5,1.6,5.5,4.9,7.1,7.8","M83.4,9.5c2.8,1.4,6.1,4.4,7.9,7"],"ザ":["M15.1,40.7c2.6,1.2,4.4,1.8,8.2,1c15.8,-3,37.1,-4.9,53.7,-4.9c4,0,6.3,0.3,9.6,0.8","M33.6,21.4c1,1.3,1.1,2.3,1.1,4.4c0.2,8.3,0.3,18.6,0.7,26.5c0.1,3,0.3,6.5,0.3,8.5","M63.9,15.2c1.4,1.8,1.5,2.6,1.5,5.7c0,7.6,-0.1,8.3,-0.1,14.6c0,21.3,-8.6,39,-21.3,48.6","M75.9,17.2c2.6,1.6,5.7,5,7.4,7.9","M82.1,13c2.7,1.4,5.9,4.4,7.6,7"],"ジ":["M36.6,18.1c4.7,1.4,9,5.5,10.6,7.9","M23.9,39.1c3,0.8,9.4,5,11.2,7.5","M30.3,78c3.4,0.8,6.5,0.4,9.5,-1.3c16.4,-9.4,29.7,-21.9,42.3,-39.3","M72,17.4c2.6,1.6,5.7,5,7.4,7.9","M78.2,13.2c2.7,1.4,5.9,4.4,7.6,7"],"ズ":["M27.6,27c1.6,1.4,3.8,1.8,6.1,1.3c12.2,-3,22.2,-5.2,28.7,-6.8c6.4,-1.6,7.9,1.1,6,5.3c-10.3,22.1,-26,42.1,-49.1,52.5","M56,52.5c10.1,6.8,19.3,15.6,25.7,26.3","M78.3,15.1c2.5,1.6,5.5,4.9,7.1,7.8","M84.2,10.7c2.8,1.4,6.1,4.4,7.9,7"],"ゼ":["M15.6,45.3c2.9,1.4,4.6,2,7.9,1.3c21.6,-4.8,28.7,-6.8,46.4,-10.7c21.2,-4.6,6,7.1,-3,16.6","M38.9,17.9c1.8,2.1,2,3.2,1.9,6.1c-0.1,16.1,-0.8,29.1,-0.8,37.7c0,12.8,2.9,15.6,11.4,15.7c7.7,0.1,13,0.1,16.5,0.1c3.6,0,6.9,-0.5,9.6,-1","M76.5,18.6c2.5,1.6,5.5,4.9,7.1,7.8","M82.3,14.1c2.8,1.4,6.1,4.4,7.9,7"],"ゾ":["M21.6,23.4c3.6,3.8,7.1,9.1,9.9,16.4","M76.6,19.3c1.1,2.3,1.2,4.1,0.1,7.8c-5.4,18.7,-24.1,45.4,-41.9,56.2","M79.1,9.8c2.5,1.6,5.5,4.9,7.1,7.8","M85,5.3c2.8,1.4,6.1,4.4,7.9,7"],"ダ":["M44.8,18.1c0.4,1.6,0.4,3.7,-0.5,5.4c-4.4,8.6,-8.3,16.3,-17.1,25.4","M45.6,27.9c2.5,0.5,4.6,0,7,-0.6c5.5,-1.3,9.6,-2.4,14.6,-3.8c5.3,-1.5,7.5,0.3,5.4,5.2c-10,22.6,-20.3,40.4,-46,55","M39.8,41.9c6.2,3.2,9.7,7.2,13.5,14","M76.7,13c2.7,1.7,5.9,5.1,7.6,8.1","M82.7,8.6c2.8,1.5,6,4.6,7.8,7.2"],"ヂ":["M64,14c-0.3,2.4,-1.8,4,-3.6,4.9c-7.2,3.9,-17.1,8.9,-32.6,12.2","M17,47.2c2.6,0.8,4,1.5,7.2,1.1c20.2,-2.3,33.4,-3.9,51.5,-4.5c4.5,-0.1,7.2,0.5,10,1.4","M50.3,28.2c0.8,0.7,1.6,2.3,1.6,4.4c0,5.5,0,10.3,0,16.8c0,13.7,-4.6,27,-15.2,36","M73.3,23.6c2.6,1.6,5.7,5,7.4,7.9","M79.5,19.4c2.7,1.4,5.9,4.4,7.6,7"],"ヅ":["M19.7,28.8c2.2,2.8,4.1,8.6,4.5,12.7","M41.9,21.8c3.1,3.2,6.1,8.7,6.4,13.7","M77.6,25.6c0.7,2.1,0.4,4.8,-0.7,7.3c-7,16.9,-19.5,37.7,-42.2,48.2","M79.4,13.4c2.4,1.8,5.2,5.4,6.8,8.5","M85,8.8c2.5,1.7,5.5,5.1,7.1,8"],"デ":["M33.5,19.7c1.9,1.1,4,1.5,6.7,1.1c9.7,-1.1,15.5,-2.1,22.6,-3c3.4,-0.4,5.2,-0.5,7.5,-0.2","M18.3,40.5c2.6,0.9,4.8,1,6.9,0.7c20.5,-2.8,33.9,-5.2,49.7,-5.6c5.2,-0.1,7.1,0,9.5,0.6","M53.2,39.7c0.8,0.9,1.2,2.4,1,4c-1.6,14.1,-10.7,32.1,-22.6,38.4","M77.3,15.6c2.6,1.6,5.7,5,7.4,7.9","M83.5,11.4c2.7,1.4,5.9,4.4,7.6,7"],"ド":["M40.4,15c1.1,1,1.9,3,1.9,5c0,24,0,49.1,0,52.9c0,3.8,0,9.6,0,12.3","M45.2,39.6c10.8,3.8,16.7,9.7,22.5,17.2","M61.3,24.5c2.5,1.6,5.5,4.9,7.1,7.8","M67.2,20.1c2.8,1.4,6.1,4.4,7.9,7"],"バ":["M36.1,33.8c0.3,1,0.4,2.6,-0.1,3.8c-5.8,12.6,-12.2,21.9,-20.4,29.6","M60.1,33.4c11.9,8.4,21.2,20.8,25.7,30.6","M74.4,19.3c2.5,1.6,5.5,4.9,7.1,7.8","M80.3,14.8c2.8,1.4,6.1,4.4,7.9,7"],"ビ":["M32.5,40.8c1.6,1.3,4.1,2,6.3,1.7c9.4,-1.3,15.8,-2.6,22.2,-3.9c2.8,-0.5,6.5,-0.9,8.6,-0.8","M28.4,16.2c1.3,1.2,1.7,3.1,1.7,5.6c0,2.5,-0.8,40.4,-0.8,43.3c0,8.9,3.7,13.4,12.6,13.4c5.5,0,15,0.1,19.6,0c4.6,-0.1,8.7,-0.6,12.4,-1.4","M71.7,24.1c2.5,1.6,5.5,4.9,7.1,7.8","M77.5,19.6c2.8,1.4,6.1,4.4,7.9,7"],"ブ":["M22.5,27.5c1.7,1.7,3.2,1.9,6,1.5c13.3,-1.8,26.6,-4,40.1,-6.3c6.3,-1.1,9.7,2.1,6.3,8.4c-9.5,17.6,-19.5,36.3,-45.9,49.2","M78.9,14.3c2.4,1.8,5.2,5.4,6.8,8.6","M84.5,9.6c2.6,1.6,5.6,5,7.3,7.9"],"ベ":["M14.2,45c2.6,1.4,4.9,0.6,6.4,-0.8c3.7,-3.7,8.7,-7.6,11,-10c2.9,-3,6.7,-4.8,11,-1.1c10.3,9,23,19.7,32.8,27.9c3.9,3.3,7.1,6.3,10.3,8.8","M61.4,24.8c2.5,1.6,5.5,4.9,7.1,7.8","M67.2,20.3c2.8,1.4,6.1,4.4,7.9,7"],"ボ":["M20.8,37c2.4,0.9,4.4,1.6,8.4,1.1c16.3,-1.7,26.8,-2.5,41.6,-3.6c3.4,-0.2,6.8,-0.1,10.2,0.6","M49.3,15.7c1.3,1.7,1.3,4.1,1.3,6.8c0,2.6,-0.1,42.8,-0.1,47.6c0,21.2,-5.7,10.3,-8.9,8.8","M25.1,54.5c0.5,8.5,-1.3,15.2,-5.9,20.1","M67.2,48.4c10,8.8,14.2,16.2,15.3,22.8","M66.6,16.1c2.5,1.6,5.5,4.9,7.1,7.8","M72.5,11.6c2.8,1.4,6.1,4.4,7.9,7"],"パ":["M36.1,33.8c0.3,1,0.4,2.6,-0.1,3.8c-5.8,12.6,-12.2,21.9,-20.4,29.6","M60.1,33.4c11.9,8.4,21.2,20.8,25.7,30.6","M78.9,27.6c-8.8,0,-8.5,-13.1,0,-13.1c9,0,8.7,13.1,0,13.1"],"ピ":["M32.5,40.8c1.6,1.3,4.1,2,6.3,1.7c9.4,-1.3,15.8,-2.6,22.2,-3.9c2.8,-0.5,6.5,-0.9,8.6,-0.8","M28.4,16.2c1.3,1.2,1.7,3.1,1.7,5.6c0,2.5,-0.8,40.4,-0.8,43.3c0,8.9,3.7,13.4,12.6,13.4c5.5,0,15,0.1,19.6,0c4.6,-0.1,8.7,-0.6,12.4,-1.4","M76.1,30.2c-8.8,0,-8.5,-13.1,0,-13.1c9,0,8.7,13.1,0,13.1"],"プ":["M22.5,27.5c1.7,1.7,3.2,1.9,6,1.5c13.3,-1.8,26.6,-4,40.1,-6.3c6.3,-1.1,9.7,2.1,6.3,8.4c-9.5,17.6,-19.5,36.3,-45.9,49.2","M85,21.9c-8.8,0,-8.5,-13.1,0,-13.1c9,0,8.7,13.1,0,13.1"],"ペ":["M14.2,45c2.6,1.4,4.9,0.6,6.4,-0.8c3.7,-3.7,8.7,-7.6,11,-10c2.9,-3,6.7,-4.8,11,-1.1c10.3,9,23,19.7,32.8,27.9c3.9,3.3,7.1,6.3,10.3,8.8","M66.7,33.1c-8.8,0,-8.5,-13.1,0,-13.1c9,0,8.7,13.1,0,13.1"],"ポ":["M20.8,37c2.4,0.9,4.4,1.6,8.4,1.1c16.3,-1.7,26.8,-2.5,41.6,-3.6c3.4,-0.2,6.8,-0.1,10.2,0.6","M49.3,15.7c1.3,1.7,1.3,4.1,1.3,6.8c0,2.6,-0.1,42.8,-0.1,47.6c0,21.2,-5.7,10.3,-8.9,8.8","M25.1,54.5c0.5,8.5,-1.3,15.2,-5.9,20.1","M67.2,48.4c10,8.8,14.2,16.2,15.3,22.8","M73.2,23.5c-8.8,0,-8.5,-13.1,0,-13.1c9,0,8.7,13.1,0,13.1"]};
+
+    const state = {
+      mode: "read",          // "read" | "write"
+      script: "hiragana",    // "hiragana" | "katakana" | "all"
+      includeDakuten: false,
+      randomOrder: true,
+      weakOnly: false,
+      customOnly: false,
+      selectedChars: [...DUOLINGO_DEFAULT],
+      savedSets: [],
+      showGuide: true,
+      deck: [],
+      index: 0,
+      streak: 0,
+      correctCount: 0,
+      attemptsCount: 0,
+      sessionWrong: [],
+      locked: false,
+      hintUsed: false,
+      lastPassedInfo: null,
+      chartTab: "hiragana"
+    };
+
+    // Load saved preferences without writing defaults at startup
+    try {
+      const savedMode = localStorage.getItem("kana_pref_mode");
+      if (savedMode === "read" || savedMode === "write" || savedMode === "vocab") state.mode = savedMode;
+      const savedScript = localStorage.getItem("kana_pref_script");
+      if (savedScript === "hiragana" || savedScript === "katakana" || savedScript === "all") {
+        state.script = savedScript;
+      }
+      if (localStorage.getItem("kana_pref_dakuten") === "true") state.includeDakuten = true;
+      if (localStorage.getItem("kana_pref_order") === "seq") state.randomOrder = false;
+      if (localStorage.getItem("kana_pref_custom_only") === "true") state.customOnly = true;
+      if (localStorage.getItem("kana_pref_guide") === "false") state.showGuide = false;
+
+      const rawSel = localStorage.getItem("kana_selected_chars");
+      if (rawSel !== null) {
+        const parsed = JSON.parse(rawSel);
+        if (Array.isArray(parsed)) state.selectedChars = parsed;
+      }
+      const rawSets = localStorage.getItem("kana_saved_sets");
+      if (rawSets !== null) {
+        const parsed = JSON.parse(rawSets);
+        if (Array.isArray(parsed)) state.savedSets = parsed;
+      }
+    } catch (_) {}
+
+    function persistSelection() {
+      try {
+        localStorage.setItem("kana_selected_chars", JSON.stringify(state.selectedChars));
+      } catch (_) {}
+    }
+
+    function persistSavedSets() {
+      try {
+        localStorage.setItem("kana_saved_sets", JSON.stringify(state.savedSets));
+      } catch (_) {}
+    }
+
+    function getStat(char) {
+      try {
+        const raw = localStorage.getItem("kana_stat_" + char);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { ok: 0, ng: 0 };
+    }
+
+    function saveStat(char, isCorrect) {
+      try {
+        const cur = getStat(char);
+        if (isCorrect) cur.ok += 1;
+        else cur.ng += 1;
+        cur.ts = Date.now();
+        localStorage.setItem("kana_stat_" + char, JSON.stringify(cur));
+      } catch (_) {}
+    }
+
+    function getAllCardsMap() {
+      const map = new Map();
+      for (const item of [...BASIC_DATA, ...DAKUTEN_DATA]) {
+        map.set(item.h, {
+          char: item.h,
+          scriptLabel: "히라가나",
+          kindLabel: item.row,
+          ko: item.ko,
+          accept: item.accept,
+          ro: item.ro
+        });
+        map.set(item.k, {
+          char: item.k,
+          scriptLabel: "가타카나",
+          kindLabel: item.row,
+          ko: item.ko,
+          accept: item.accept,
+          ro: item.ro
+        });
+      }
+      return map;
+    }
+
+    const ALL_CARDS_MAP = getAllCardsMap();
+
+    function buildPool() {
+      if (state.customOnly && state.selectedChars.length > 0) {
+        const list = [];
+        for (const ch of state.selectedChars) {
+          const card = ALL_CARDS_MAP.get(ch);
+          if (card) list.push(card);
+        }
+        if (list.length > 0) return list;
+      }
+
+      const base = state.includeDakuten ? [...BASIC_DATA, ...DAKUTEN_DATA] : [...BASIC_DATA];
+      const cards = [];
+      for (const item of base) {
+        if (state.script === "hiragana" || state.script === "all") {
+          cards.push(ALL_CARDS_MAP.get(item.h));
+        }
+        if (state.script === "katakana" || state.script === "all") {
+          cards.push(ALL_CARDS_MAP.get(item.k));
+        }
+      }
+      return cards;
+    }
+
+    function getWeakCards(pool) {
+      return pool.filter((c) => {
+        const s = getStat(c.char);
+        return s.ng > 0 && s.ng >= s.ok;
+      });
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Elements
+    const modeBtns = document.querySelectorAll("[data-mode]");
+    const scriptBtns = document.querySelectorAll("[data-script]");
+    const customBtn = document.getElementById("customBtn");
+    const dakutenBtn = document.getElementById("dakutenBtn");
+    const orderBtn = document.getElementById("orderBtn");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const weakBtn = document.getElementById("weakBtn");
+
+    const progressLabel = document.getElementById("progressLabel");
+    const streakLabel = document.getElementById("streakLabel");
+    const progressFill = document.getElementById("progressFill");
+
+    const flashcard = document.getElementById("flashcard");
+    const typeBadge = document.getElementById("typeBadge");
+    const cardStat = document.getElementById("cardStat");
+    const quizBody = document.getElementById("quizBody");
+    const writeBody = document.getElementById("writeBody");
+    const doneBody = document.getElementById("doneBody");
+
+    const kanaChar = document.getElementById("kanaChar");
+    const kanaFeedback = document.getElementById("kanaFeedback");
+    const answerForm = document.getElementById("answerForm");
+    const answerInput = document.getElementById("answerInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    const passBtn = document.getElementById("passBtn");
+    const unseenBtn = document.getElementById("unseenBtn");
+
+    const writePrompt = document.getElementById("writePrompt");
+    const writeRo = document.getElementById("writeRo");
+    const canvasWrap = document.getElementById("canvasWrap");
+    const writeSvg = document.getElementById("writeSvg");
+    const writeFeedback = document.getElementById("writeFeedback");
+    const undoBtn = document.getElementById("undoBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const guideBtn = document.getElementById("guideBtn");
+    const writeDoneBtn = document.getElementById("writeDoneBtn");
+    const ghostG = document.getElementById("ghostG");
+    const doneG = document.getElementById("doneG");
+    const guideG = document.getElementById("guideG");
+    const guidePath = document.getElementById("guidePath");
+    const guideArrow = document.getElementById("guideArrow");
+    const guideBubble = document.getElementById("guideBubble");
+    const bubbleCircle = document.getElementById("bubbleCircle");
+    const fillPath = document.getElementById("fillPath");
+
+    const doneScore = document.getElementById("doneScore");
+    const doneDesc = document.getElementById("doneDesc");
+    const retryWeakBtn = document.getElementById("retryWeakBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    const openChartBtn = document.getElementById("openChartBtn");
+    const closeChartBtn = document.getElementById("closeChartBtn");
+    const chartSheet = document.getElementById("chartSheet");
+    const chartBasicGrid = document.getElementById("chartBasicGrid");
+    const chartDakutenGrid = document.getElementById("chartDakutenGrid");
+    const chartTabBtns = document.querySelectorAll("[data-chart-tab]");
+    const selectedCountLabel = document.getElementById("selectedCountLabel");
+    const presetDuolingoBtn = document.getElementById("presetDuolingoBtn");
+    const selectAllTabBtn = document.getElementById("selectAllTabBtn");
+    const clearSelectionBtn = document.getElementById("clearSelectionBtn");
+    const savedSetsRow = document.getElementById("savedSetsRow");
+    const saveSetForm = document.getElementById("saveSetForm");
+    const saveSetInput = document.getElementById("saveSetInput");
+    const applyCustomBtn = document.getElementById("applyCustomBtn");
+
+    function syncControlsUI() {
+      modeBtns.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.mode === state.mode);
+      });
+      scriptBtns.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.script === state.script);
+        btn.disabled = state.customOnly;
+        btn.style.opacity = state.customOnly ? "0.45" : "1";
+      });
+
+      customBtn.textContent = `선택 복습 (${state.selectedChars.length})`;
+      customBtn.disabled = state.selectedChars.length === 0 && !state.customOnly;
+      customBtn.classList.toggle("green-active", state.customOnly);
+
+      presetDuolingoBtn.textContent = `내 듀오링고 (${DUOLINGO_DEFAULT.length}자)`;
+      presetDuolingoBtn.style.display = DUOLINGO_DEFAULT.length ? "" : "none";
+
+      dakutenBtn.classList.toggle("active", state.includeDakuten);
+      dakutenBtn.disabled = state.customOnly;
+
+      orderBtn.textContent = state.randomOrder ? "랜덤" : "순서대로";
+      orderBtn.classList.toggle("active", !state.randomOrder);
+
+      const weakCount = getWeakCards(buildPool()).length;
+      weakBtn.textContent = `오답만 (${weakCount})`;
+      weakBtn.disabled = weakCount === 0 && !state.weakOnly;
+      weakBtn.classList.toggle("active", state.weakOnly);
+
+      guideBtn.classList.toggle("active", state.showGuide);
+      ghostG.style.display = state.showGuide ? "" : "none";
+    }
+
+    // ===== Writing practice: Duolingo-style one-stroke-at-a-time guide =====
+    // Stroke path data: KanjiVG (C) Ulrich Apel — https://kanjivg.tagaini.net — CC BY-SA 3.0
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const writeState = {
+      strokes: [],
+      completed: 0,
+      drawing: false,
+      tracking: false,      // the finger touched near the start and may ink the stroke
+      pointerId: null,
+      samples: [],
+      totalLen: 0,
+      progressLen: 0,       // inked length along the active stroke (0..totalLen)
+      pathLen: 0,           // real SVG path length used by stroke-dasharray
+      lastPt: null,
+      retractTimer: null
+    };
+
+    // Tolerances in viewBox units (0..100) and snap ratios.
+    const WRITE_START_RADIUS = 28;   // touch within this of the stroke start to begin
+    const WRITE_FOLLOW_RADIUS = 34;  // farther than this from the path → ink pauses
+    const WRITE_REJOIN_RADIUS = 20;  // back on the path (after straying) → ink resumes
+    const WRITE_SHORT_LEN = 24;      // ゛ ゜ シ/ツ dots: a tap near it finishes it
+    const WRITE_SNAP_DURING = 0.9;   // reaching 90% while drawing snaps to done
+    const WRITE_SNAP_ON_UP = 0.7;    // lifting at 70%+ snaps to done
+
+    function wDist(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+
+    // Flatten a stroke path (M + relative cubic c segments) into sampled points.
+    function flattenStroke(d) {
+      const toks = d.match(/[A-Za-z]|-?\d*\.?\d+/g) || [];
+      const pts = [];
+      let i = 0;
+      let cmd = "";
+      let cx = 0;
+      let cy = 0;
+      const num = () => parseFloat(toks[i++]);
+      while (i < toks.length) {
+        if (/[A-Za-z]/.test(toks[i])) {
+          cmd = toks[i++];
+          if (cmd === "M") {
+            cx = num();
+            cy = num();
+            pts.push({ x: cx, y: cy });
+            cmd = "L";
+          }
+          continue;
+        }
+        if (cmd === "L") {
+          cx = num();
+          cy = num();
+          pts.push({ x: cx, y: cy });
+        } else if (cmd === "c") {
+          const x1 = cx + num();
+          const y1 = cy + num();
+          const x2 = cx + num();
+          const y2 = cy + num();
+          const x3 = cx + num();
+          const y3 = cy + num();
+          const steps = Math.max(4, Math.ceil(Math.max(Math.abs(x3 - cx), Math.abs(y3 - cy)) / 1.2));
+          for (let k = 1; k <= steps; k++) {
+            const t = k / steps;
+            const mt = 1 - t;
+            pts.push({
+              x: mt * mt * mt * cx + 3 * mt * mt * t * x1 + 3 * mt * t * t * x2 + t * t * t * x3,
+              y: mt * mt * mt * cy + 3 * mt * mt * t * y1 + 3 * mt * t * t * y2 + t * t * t * y3
+            });
+          }
+          cx = x3;
+          cy = y3;
+        } else {
+          i += 1;
+        }
+      }
+      return pts;
+    }
+
+    function prepareCurrentStroke() {
+      const d = writeState.strokes[writeState.completed];
+      writeState.samples = [];
+      writeState.totalLen = 0;
+      writeState.progressLen = 0;
+      writeState.pathLen = 0;
+      writeState.lastPt = null;
+      if (d === undefined) return;
+      const pts = flattenStroke(d);
+      if (pts.length < 2) return;
+      let total = 0;
+      const cum = [0];
+      for (let i = 1; i < pts.length; i++) {
+        total += wDist(pts[i], pts[i - 1]);
+        cum.push(total);
+      }
+      if (!(total > 0)) return;
+      writeState.totalLen = total;
+      writeState.samples = pts.map((p, i) => ({ x: p.x, y: p.y, s: cum[i] / total, len: cum[i] }));
+    }
+
+    // Point at arc-length fraction s (0..1) of the current stroke.
+    function samplePathAtS(s, samples) {
+      const list = samples || writeState.samples;
+      if (!list.length) return { x: 50, y: 50 };
+      const target = Math.max(0, Math.min(1, s)) * writeState.totalLen;
+      if (target <= list[0].len) return { x: list[0].x, y: list[0].y };
+      for (let i = 1; i < list.length; i++) {
+        if (list[i].len >= target) {
+          const a = list[i - 1];
+          const b = list[i];
+          const span = b.len - a.len;
+          const k = span > 0 ? (target - a.len) / span : 0;
+          return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+        }
+      }
+      const last = list[list.length - 1];
+      return { x: last.x, y: last.y };
+    }
+
+    // Closest point to pt on the polyline of the current stroke between arc lengths lo..hi.
+    // Returns { dist, len } (len = distance along the stroke), or null.
+    function nearestOnStroke(pt, lo, hi) {
+      const list = writeState.samples;
+      if (list.length < 2 || hi < lo) return null;
+      let best = null;
+      for (let i = 1; i < list.length; i++) {
+        const a = list[i - 1];
+        const b = list[i];
+        if (b.len < lo - 1e-6 || a.len > hi + 1e-6) continue;
+        const segLen = b.len - a.len;
+        if (segLen <= 0) continue;
+        const ta = Math.max(0, (lo - a.len) / segLen);
+        const tb = Math.min(1, (hi - a.len) / segLen);
+        if (tb < ta) continue;
+        const ax = a.x + (b.x - a.x) * ta;
+        const ay = a.y + (b.y - a.y) * ta;
+        const bx = a.x + (b.x - a.x) * tb;
+        const by = a.y + (b.y - a.y) * tb;
+        const vx = bx - ax;
+        const vy = by - ay;
+        const vv = vx * vx + vy * vy;
+        let k = vv > 0 ? ((pt.x - ax) * vx + (pt.y - ay) * vy) / vv : 0;
+        k = Math.max(0, Math.min(1, k));
+        const qx = ax + vx * k;
+        const qy = ay + vy * k;
+        const dist = Math.hypot(pt.x - qx, pt.y - qy);
+        if (!best || dist < best.dist) {
+          best = { dist, len: a.len + segLen * (ta + (tb - ta) * k) };
+        }
+      }
+      return best;
+    }
+
+    function renderWriteLayers(opts = {}) {
+      const strokes = writeState.strokes;
+      const total = strokes.length;
+      const done = writeState.completed;
+
+      ghostG.innerHTML = "";
+      doneG.innerHTML = "";
+      guideG.style.display = "none";
+
+      for (let i = done; i < total; i++) {
+        const p = document.createElementNS(SVG_NS, "path");
+        p.setAttribute("class", "ghost-stroke");
+        p.setAttribute("d", strokes[i]);
+        ghostG.appendChild(p);
+      }
+      ghostG.style.display = state.showGuide ? "" : "none";
+
+      for (let i = 0; i < done; i++) {
+        const p = document.createElementNS(SVG_NS, "path");
+        p.setAttribute("class", "done-stroke" + (opts.popIndex === i ? " snap-pop" : ""));
+        p.setAttribute("d", strokes[i]);
+        doneG.appendChild(p);
+      }
+
+      if (done < total) {
+        prepareCurrentStroke();
+        const d = strokes[done];
+        guidePath.setAttribute("d", d);
+        fillPath.setAttribute("d", d);
+        writeState.pathLen = 0;
+        if (writeState.totalLen > 0) {
+          try {
+            const real = fillPath.getTotalLength();
+            writeState.pathLen = real > 0.5 ? real : writeState.totalLen;
+          } catch (_) {
+            writeState.pathLen = writeState.totalLen;
+          }
+        }
+        resetFillPath();
+        const L = writeState.totalLen;
+        if (L > 0.5) {
+          const E = samplePathAtS(1);
+          const back = L > 6 ? Math.min(L * 0.35, 3.2) : L * 0.5;
+          const P = samplePathAtS((L - back) / L);
+          let ux = E.x - P.x;
+          let uy = E.y - P.y;
+          const m = Math.hypot(ux, uy) || 1;
+          ux /= m;
+          uy /= m;
+          const asz = Math.min(4.4, Math.max(2.5, L * 0.2));
+          const bx = E.x - ux * asz;
+          const by = E.y - uy * asz;
+          const px = -uy;
+          const py = ux;
+          guideArrow.setAttribute(
+            "d",
+            `M${E.x.toFixed(2)},${E.y.toFixed(2)} L${(bx + (px * asz) / 2).toFixed(2)},${(by + (py * asz) / 2).toFixed(2)} L${(bx - (px * asz) / 2).toFixed(2)},${(by - (py * asz) / 2).toFixed(2)} Z`
+          );
+          const S = samplePathAtS(0);
+          const ahead = samplePathAtS(Math.min(0.35, Math.max(2.4 / L, 0.14)));
+          const ang = (Math.atan2(ahead.y - S.y, ahead.x - S.x) * 180) / Math.PI;
+          const r = Math.min(5.6, Math.max(3.3, L * 0.4));
+          bubbleCircle.setAttribute("r", r.toFixed(2));
+          guideBubble.setAttribute(
+            "transform",
+            `translate(${S.x.toFixed(2)} ${S.y.toFixed(2)}) rotate(${(ang - 90).toFixed(1)}) scale(${(r / 5.6).toFixed(3)})`
+          );
+        }
+        guideG.style.display = "";
+      } else {
+        fillPath.setAttribute("d", "");
+        resetFillPath();
+      }
+    }
+
+    function defaultWriteMessage(kind) {
+      const total = writeState.strokes.length;
+      const next = writeState.completed + 1;
+      if (kind === "wrong") return "파란 화살표 방향으로 다시 쓰기";
+      if (kind === "done") return "글자 쓰기 완료";
+      if (kind === "stroke") {
+        return state.showGuide ? `${next}번째 획 · 파란 화살표 따라 쓰기` : `${next}번째 획 · 가이드 없이 쓰기`;
+      }
+      return state.showGuide
+        ? `${next}/${total}획 · 파란 화살표 따라 쓰기`
+        : `${next}/${total}획 · 가이드 없이 기억해서 쓰기`;
+    }
+
+    function setWriteFeedback(kind, text) {
+      writeFeedback.className = "kana-sub" + (kind ? " " + kind : "");
+      writeFeedback.textContent = text;
+    }
+
+    // Hide the ink overlay and put it back to 0% of the active stroke.
+    function resetFillPath() {
+      clearTimeout(writeState.retractTimer);
+      writeState.progressLen = 0;
+      fillPath.classList.remove("retracting");
+      fillPath.style.visibility = "hidden";
+      fillPath.style.strokeDasharray = "";
+      fillPath.style.strokeDashoffset = "";
+      guideBubble.style.visibility = "";
+    }
+
+    // Reveal the clean stroke path up to progressLen, in the same ink as a finished stroke.
+    function paintProgress() {
+      const L = writeState.totalLen;
+      const pl = writeState.pathLen;
+      if (!(L > 0) || !(pl > 0)) return;
+      const frac = Math.max(0, Math.min(1, writeState.progressLen / L));
+      fillPath.classList.remove("retracting");
+      if (frac <= 0.0005) {
+        fillPath.style.visibility = "hidden";
+        return;
+      }
+      fillPath.style.strokeDasharray = `${pl} ${pl}`;
+      fillPath.style.strokeDashoffset = (pl * (1 - frac)).toFixed(2);
+      fillPath.style.visibility = "visible";
+      guideBubble.style.visibility = "hidden";
+    }
+
+    // Let the ink glide back to the start when the attempt falls short.
+    function retractProgress() {
+      clearTimeout(writeState.retractTimer);
+      writeState.progressLen = 0;
+      const pl = writeState.pathLen;
+      if (!(pl > 0) || fillPath.style.visibility !== "visible") {
+        resetFillPath();
+        return;
+      }
+      fillPath.classList.add("retracting");
+      fillPath.style.strokeDasharray = `${pl} ${pl}`;
+      fillPath.style.strokeDashoffset = pl.toFixed(2);
+      writeState.retractTimer = setTimeout(() => {
+        fillPath.classList.remove("retracting");
+        fillPath.style.visibility = "hidden";
+        fillPath.style.strokeDasharray = "";
+        fillPath.style.strokeDashoffset = "";
+        guideBubble.style.visibility = "";
+      }, 190);
+    }
+
+    function startWriteForCard() {
+      const cur = state.deck[state.index];
+      writeState.strokes = cur && KANA_STROKES[cur.char] ? KANA_STROKES[cur.char] : [];
+      writeState.completed = 0;
+      writeState.drawing = false;
+      writeState.tracking = false;
+      writeState.pointerId = null;
+      writeState.samples = [];
+      writeState.totalLen = 0;
+      writeState.progressLen = 0;
+      writeState.pathLen = 0;
+      writeState.lastPt = null;
+      resetFillPath();
+      canvasWrap.classList.remove("ok", "shake");
+      writeDoneBtn.disabled = true;
+      writeDoneBtn.classList.remove("green");
+      writeDoneBtn.textContent = "계속하기";
+      renderWriteLayers();
+      if (writeState.strokes.length === 0) {
+        // safety net: a character without stroke data should never block the session
+        writeDoneBtn.disabled = false;
+        writeDoneBtn.classList.add("green");
+      }
+    }
+
+    function svgPointFromEvent(e) {
+      const rect = writeSvg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return { x: 50, y: 50 };
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * 100,
+        y: ((e.clientY - rect.top) / rect.height) * 100
+      };
+    }
+
+    // Follow the finger along the stroke: the ink advances monotonically along the clean
+    // path to the nearest point under the finger, never jumping far in one move.
+    function advanceProgress(pt) {
+      const samples = writeState.samples;
+      const L = writeState.totalLen;
+      if (samples.length < 2 || !(L > 0)) return;
+      const p = writeState.progressLen;
+      const last = writeState.lastPt || pt;
+      const moved = wDist(pt, last);
+      writeState.lastPt = pt;
+      const step = Math.max(12, Math.min(48, moved * 2.2 + 6));
+
+      // 1) Nearest point on the stretch of path right ahead of the current ink.
+      const local = nearestOnStroke(pt, p, Math.min(L, p + step));
+      if (local && local.dist <= WRITE_FOLLOW_RADIUS) {
+        if (local.len > p + 0.01) {
+          writeState.progressLen = Math.min(L, local.len);
+          paintProgress();
+        }
+      } else {
+        // 2) The finger strayed and came back farther along: rejoin at a steady pace.
+        const ahead = nearestOnStroke(pt, p, L);
+        if (ahead && ahead.dist <= WRITE_REJOIN_RADIUS) {
+          const next = Math.min(L, p + step, Math.max(p, ahead.len));
+          if (next > p + 0.01) {
+            writeState.progressLen = next;
+            paintProgress();
+          }
+        }
+      }
+      if (writeState.progressLen >= L * WRITE_SNAP_DURING) snapCurrentStroke();
+    }
+
+    function snapCurrentStroke() {
+      if (writeState.completed >= writeState.strokes.length) return;
+      if (writeState.pointerId !== null) {
+        try { writeSvg.releasePointerCapture(writeState.pointerId); } catch (_) {}
+      }
+      writeState.drawing = false;
+      writeState.tracking = false;
+      writeState.pointerId = null;
+      writeState.lastPt = null;
+      const idx = writeState.completed;
+      writeState.completed += 1;
+      renderWriteLayers({ popIndex: idx });
+      if (writeState.completed >= writeState.strokes.length) {
+        finishWriteCharacter();
+      } else {
+        setWriteFeedback("", defaultWriteMessage("stroke"));
+      }
+    }
+
+    function rejectCurrentStroke() {
+      retractProgress();
+      setWriteFeedback("wrong", defaultWriteMessage("wrong"));
+      canvasWrap.classList.remove("shake");
+      void canvasWrap.offsetWidth;
+      canvasWrap.classList.add("shake");
+    }
+
+    function finishWriteCharacter() {
+      canvasWrap.classList.add("ok");
+      typeBadge.className = "badge ok";
+      typeBadge.textContent = "쓰기 완료";
+      setWriteFeedback("ok", defaultWriteMessage("done"));
+      writeDoneBtn.disabled = false;
+      writeDoneBtn.classList.add("green");
+      writeDoneBtn.textContent = "계속하기";
+    }
+
+    writeSvg.addEventListener("pointerdown", (e) => {
+      if (state.mode !== "write" || state.locked) return;
+      if (writeState.drawing) return;
+      if (writeState.completed >= writeState.strokes.length) return;
+      e.preventDefault();
+      if (!writeState.samples.length) prepareCurrentStroke();
+      const samples = writeState.samples;
+      const L = writeState.totalLen;
+      if (samples.length < 2 || !(L > 0)) return;
+      const pt = svgPointFromEvent(e);
+
+      if (L < WRITE_SHORT_LEN) {
+        // Tiny strokes (゛ ゜ シ/ツ dots): a tap near them finishes them at once.
+        const near = nearestOnStroke(pt, 0, L);
+        if (near && near.dist <= WRITE_START_RADIUS) snapCurrentStroke();
+        else rejectCurrentStroke();
+        return;
+      }
+
+      clearTimeout(writeState.retractTimer);
+      writeState.drawing = true;
+      writeState.pointerId = e.pointerId;
+      writeState.lastPt = pt;
+      writeState.tracking = wDist(pt, samples[0]) <= WRITE_START_RADIUS;
+      writeState.progressLen = 0;
+      try { writeSvg.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    writeSvg.addEventListener("pointermove", (e) => {
+      if (!writeState.drawing || e.pointerId !== writeState.pointerId) return;
+      e.preventDefault();
+      if (!writeState.tracking) return;
+      advanceProgress(svgPointFromEvent(e));
+    });
+
+    function finishPointer(e, cancelled) {
+      if (!writeState.drawing) return;
+      if (e && e.pointerId !== undefined && e.pointerId !== writeState.pointerId) return;
+      const L = writeState.totalLen;
+      const reached = writeState.tracking && L > 0 ? writeState.progressLen / L : 0;
+      const pid = writeState.pointerId;
+      writeState.drawing = false;
+      writeState.tracking = false;
+      writeState.pointerId = null;
+      writeState.lastPt = null;
+      if (cancelled) {
+        try { writeSvg.releasePointerCapture(pid); } catch (_) {}
+        retractProgress();
+        return;
+      }
+      if (reached >= WRITE_SNAP_ON_UP) {
+        snapCurrentStroke();
+      } else {
+        rejectCurrentStroke();
+      }
+    }
+
+    writeSvg.addEventListener("pointerup", (e) => finishPointer(e, false));
+    writeSvg.addEventListener("pointercancel", (e) => finishPointer(e, true));
+
+    undoBtn.addEventListener("click", () => {
+      if (state.locked || writeState.drawing) return;
+      if (writeState.completed === 0) return;
+      writeState.completed -= 1;
+      canvasWrap.classList.remove("ok");
+      writeDoneBtn.disabled = true;
+      writeDoneBtn.classList.remove("green");
+      const cur = state.deck[state.index];
+      typeBadge.className = "badge";
+      if (cur) typeBadge.textContent = `${cur.scriptLabel} · ${cur.kindLabel}`;
+      resetFillPath();
+      renderWriteLayers();
+      setWriteFeedback("", defaultWriteMessage("start"));
+    });
+
+    clearBtn.addEventListener("click", () => {
+      if (state.locked || writeState.drawing) return;
+      startWriteForCard();
+      setWriteFeedback("", defaultWriteMessage("start"));
+    });
+
+    guideBtn.addEventListener("click", () => {
+      state.showGuide = !state.showGuide;
+      try { localStorage.setItem("kana_pref_guide", String(state.showGuide)); } catch (_) {}
+      syncControlsUI();
+      if (state.mode === "write" && writeState.completed < writeState.strokes.length) {
+        if (!writeFeedback.classList.contains("hint")) {
+          setWriteFeedback("", defaultWriteMessage("start"));
+        }
+      }
+    });
+
+    writeDoneBtn.addEventListener("click", () => {
+      if (state.locked) return;
+      const cur = state.deck[state.index];
+      if (!cur) return;
+      if (writeState.strokes.length > 0 && writeState.completed < writeState.strokes.length) return;
+
+      state.locked = true;
+      state.attemptsCount += 1;
+      state.correctCount += 1;
+      state.streak += 1;
+      saveStat(cur.char, true);
+
+      state.index += 1;
+      renderCard(false);
+    });
+
+
+    function startSession(customDeck = null) {
+      const pool = buildPool();
+      let source = customDeck;
+      if (!source) {
+        source = state.weakOnly ? getWeakCards(pool) : pool;
+        if (source.length === 0) {
+          state.weakOnly = false;
+          source = pool;
+        }
+      }
+      state.deck = state.randomOrder ? shuffle(source) : source;
+      state.index = 0;
+      state.streak = 0;
+      state.correctCount = 0;
+      state.attemptsCount = 0;
+      state.sessionWrong = [];
+      state.locked = false;
+      state.hintUsed = false;
+
+      syncControlsUI();
+      renderCard(false);
+    }
+
+    function renderCard(keepFocus = false) {
+      const total = state.deck.length;
+      if (state.index >= total) {
+        quizBody.style.display = "none";
+        writeBody.style.display = "none";
+        doneBody.style.display = "flex";
+        unseenBtn.style.display = "none";
+        const doneAcc = state.attemptsCount ? Math.round((state.correctCount / state.attemptsCount) * 100) : 100;
+        progressLabel.textContent = `${total} / ${total}`;
+        progressFill.style.width = "100%";
+        // 완료 화면에서도 연속 정답 수를 갱신한다. 여기서 갱신하지 않으면 마지막 카드를 맞히기 전
+        // 값(8개 중 7개)이 그대로 남아 8/8 완료 화면에 "연속 7개"가 표시된다.
+        streakLabel.textContent = `연속 ${state.streak}개 · 정확도 ${doneAcc}%`;
+        typeBadge.className = "badge ok";
+        typeBadge.textContent = "완료";
+        cardStat.textContent = `정확도 ${doneAcc}%`;
+
+        doneScore.textContent = `${state.correctCount} / ${total}`;
+        const wrongCount = state.sessionWrong.length;
+        doneDesc.textContent = wrongCount === 0
+          ? "이번 세트 모든 글자 완료"
+          : `헷갈린 글자 ${wrongCount}개 · 다시 복습 가능`;
+        retryWeakBtn.style.display = wrongCount > 0 ? "inline-flex" : "none";
+        return;
+      }
+
+      doneBody.style.display = "none";
+      unseenBtn.style.display = "inline-flex";
+
+      const cur = state.deck[state.index];
+      const stat = getStat(cur.char);
+      const acc = state.attemptsCount
+        ? `${Math.round((state.correctCount / state.attemptsCount) * 100)}%`
+        : "-";
+
+      progressLabel.textContent = `${state.index + 1} / ${total}`;
+      streakLabel.textContent = `연속 ${state.streak}개 · 정확도 ${acc}`;
+      progressFill.style.width = `${Math.round((state.index / total) * 100)}%`;
+
+      typeBadge.className = "badge";
+      typeBadge.textContent = `${cur.scriptLabel} · ${cur.kindLabel}`;
+      cardStat.textContent = `맞힘 ${stat.ok} · 틀림 ${stat.ng}`;
+
+      state.hintUsed = false;
+      state.locked = false;
+
+      if (state.mode === "write") {
+        quizBody.style.display = "none";
+        writeBody.style.display = "flex";
+        writePrompt.textContent = cur.ko;
+        writeRo.textContent = `발음: ${cur.ro} · ${cur.scriptLabel}`;
+        startWriteForCard();
+        if (state.lastPassedInfo) {
+          setWriteFeedback("hint", state.lastPassedInfo);
+          state.lastPassedInfo = null;
+        } else {
+          setWriteFeedback("", defaultWriteMessage("start"));
+        }
+      } else {
+        writeBody.style.display = "none";
+        quizBody.style.display = "flex";
+        kanaChar.textContent = cur.char;
+        if (!state.lastPassedInfo) {
+          kanaFeedback.className = "kana-sub";
+          kanaFeedback.textContent = "한국어 발음 입력 시 바로 넘어감";
+        } else {
+          kanaFeedback.className = "kana-sub hint";
+          kanaFeedback.textContent = state.lastPassedInfo;
+          state.lastPassedInfo = null;
+        }
+        // 입력칸 비우기: 조합이 열려 있으면 blur로 끊은 뒤 비운다 (iOS 한글 조합 잔존 방지).
+        // keepFocus는 정답을 직접 입력해 넘어올 때만 true — 처음 보는 글자·정답 보고 넘기기에서는
+        // 포커스를 잡지 않아 키보드가 올라오지 않는다.
+        clearAnswerInput(keepFocus);
+        if (keepFocus && document.activeElement !== answerInput) {
+          answerInput.focus();
+        }
+      }
+    }
+
+    function normalizeAnswer(str) {
+      return str.trim().toLowerCase().replace(/\s+/g, "");
+    }
+
+    let autoAdvanceTimer = null;
+
+    // ===== iOS 한글 IME 조합 잔존 대응 =====
+    // iOS 두벌식 한글은 "고"처럼 한 음절을 입력해도 조합(composition)이 계속 열려 있고,
+    // input.value만 비우면 조합 버퍼가 남아 다음 카드 입력칸에 이전 글자가 붙는다(고→야: "고야").
+    // 그래서 조합이 열린 채 정답이 되면 blur()로 조합을 끝내고(확정) 값을 비운 뒤,
+    // 같은 입력 처리 안에서 바로 focus()해 키보드는 유지한다. blur로 확정된 글자가 늦게
+    // 찍히는 경우까지 compositionend/rAF에서 한 번 더 지운다.
+    let imeComposing = false;
+    let suppressAnswerInput = false;
+    let lastFlushedText = "";
+    let lastFlushTime = 0;
+
+    function flushComposition(refocus) {
+      lastFlushedText = answerInput.value;
+      lastFlushTime = Date.now();
+      suppressAnswerInput = true;
+      imeComposing = false;
+      answerInput.blur();           // blur가 진행 중인 조합을 확정하고 끝냄 (compositionend)
+      answerInput.value = "";       // blur 시점에 확정된 이전 글자까지 비움
+      if (refocus) answerInput.focus(); // 같은 입력 처리 안이라 키보드 유지
+      suppressAnswerInput = false;
+    }
+
+    function clearAnswerInput(refocus) {
+      if (imeComposing) flushComposition(refocus);
+      else answerInput.value = "";
+      requestAnimationFrame(() => {
+        if (!imeComposing && answerInput.value !== "") answerInput.value = "";
+      });
+    }
+
+    answerInput.addEventListener("compositionstart", () => {
+      imeComposing = true;
+    });
+
+    answerInput.addEventListener("compositionend", () => {
+      imeComposing = false;
+      // 우리가 blur()로 조합을 끊을 때 확정된 이전 글자가 늦게 찍히는 경우 제거
+      if (Date.now() - lastFlushTime < 150 && answerInput.value === lastFlushedText) {
+        answerInput.value = "";
+      }
+    });
+
+    answerInput.addEventListener("blur", () => {
+      imeComposing = false;
+    });
+
+    function triggerCorrect(cur) {
+      if (state.locked) return;
+      state.locked = true;
+      clearTimeout(autoAdvanceTimer);
+      state.attemptsCount += 1;
+
+      if (!state.hintUsed) {
+        state.correctCount += 1;
+        state.streak += 1;
+      } else {
+        state.streak = 0;
+      }
+      saveStat(cur.char, !state.hintUsed);
+
+      typeBadge.className = "badge ok";
+      typeBadge.textContent = "정답";
+      kanaFeedback.className = "kana-sub ok";
+      kanaFeedback.textContent = `${cur.ko} (${cur.ro})`;
+
+      // 조합이 남아 있으면 blur로 끊고 비운 뒤 포커스 유지
+      clearAnswerInput(true);
+      answerInput.focus();
+
+      setTimeout(() => {
+        state.index += 1;
+        renderCard(true);
+      }, 260);
+    }
+
+    function checkAnswer() {
+      if (state.locked) return;
+      const raw = normalizeAnswer(answerInput.value);
+      if (!raw) {
+        answerInput.focus();
+        return;
+      }
+
+      const cur = state.deck[state.index];
+      const validSet = new Set([...cur.accept, cur.ro]);
+      const isCorrect = validSet.has(raw);
+
+      if (isCorrect) {
+        triggerCorrect(cur);
+      } else {
+        state.attemptsCount += 1;
+        state.streak = 0;
+        if (!state.sessionWrong.some((w) => w.char === cur.char)) {
+          state.sessionWrong.push(cur);
+        }
+        saveStat(cur.char, false);
+
+        typeBadge.className = "badge wrong";
+        typeBadge.textContent = "다시 한 번";
+        kanaFeedback.className = "kana-sub wrong";
+        kanaFeedback.textContent = `"${answerInput.value.trim()}" 아님 · 다시 입력`;
+
+        flashcard.classList.remove("shake");
+        void flashcard.offsetWidth;
+        flashcard.classList.add("shake");
+
+        // 조합이 남아 있으면 blur로 끊고 비운 뒤 포커스 유지 (iOS 한글 조합 잔존 방지)
+        clearAnswerInput(true);
+        answerInput.focus();
+        syncControlsUI();
+      }
+    }
+
+    answerInput.addEventListener("input", (e) => {
+      if (suppressAnswerInput) return;
+      if (state.locked || state.mode !== "read") return;
+      const raw = normalizeAnswer(answerInput.value);
+      // blur로 조합을 끊은 직후 IME가 이전 글자를 늦게 확정해 되돌려 보내는 input 이벤트는
+      // 새 입력이 아니므로 지우고 무시한다 (대기 중인 정답 확정 타이머도 그대로 둔다).
+      if (raw && Date.now() - lastFlushTime < 150 && raw === normalizeAnswer(lastFlushedText)) {
+        answerInput.value = "";
+        return;
+      }
+      // 빈 값은 대기 중인 확정을 취소하지 않는다 (조합을 비운 직후 빈 input 이벤트가 올 수 있음)
+      if (!raw) return;
+      clearTimeout(autoAdvanceTimer);
+
+      const cur = state.deck[state.index];
+      const idx = state.index;
+      if (cur.accept.includes(raw)) {
+        // 조합 중 정답이면 타이머로 미루지 않고 지금(입력 이벤트 처리 중 = 사용자 입력 흐름)
+        // 조합을 끝내고 입력칸을 비운다. 타이머에서 blur/focus하면 iOS가 키보드를 내린다.
+        const wasComposing = imeComposing || e.isComposing;
+        if (wasComposing) flushComposition(true);
+        autoAdvanceTimer = setTimeout(() => {
+          if (state.locked || state.index !== idx) return;
+          const latest = normalizeAnswer(answerInput.value);
+          const stillMatch = wasComposing ? (latest === "" || cur.accept.includes(latest)) : cur.accept.includes(latest);
+          if (stillMatch) triggerCorrect(cur);
+        }, 120);
+      }
+    });
+
+    submitBtn.addEventListener("pointerdown", (e) => e.preventDefault());
+    submitBtn.addEventListener("click", () => {
+      clearTimeout(autoAdvanceTimer);
+      checkAnswer();
+    });
+
+    answerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearTimeout(autoAdvanceTimer);
+      checkAnswer();
+    });
+
+    hintBtn.addEventListener("click", () => {
+      if (state.locked) return;
+      const cur = state.deck[state.index];
+      state.hintUsed = true;
+      typeBadge.className = "badge hint";
+      typeBadge.textContent = "힌트";
+      kanaFeedback.className = "kana-sub hint";
+      kanaFeedback.textContent = `로마자 발음: ${cur.ro} · ${cur.kindLabel}`;
+    });
+
+    passBtn.addEventListener("click", () => {
+      if (state.locked) return;
+      clearTimeout(autoAdvanceTimer);
+      const cur = state.deck[state.index];
+      state.streak = 0;
+      state.attemptsCount += 1;
+      if (!state.sessionWrong.some((w) => w.char === cur.char)) {
+        state.sessionWrong.push(cur);
+      }
+      saveStat(cur.char, false);
+
+      state.lastPassedInfo = `방금 글자 ${cur.char} = "${cur.ko}" (${cur.ro})`;
+      state.index += 1;
+      syncControlsUI();
+      renderCard(false);
+    });
+
+    unseenBtn.addEventListener("click", () => {
+      if (state.locked) return;
+      clearTimeout(autoAdvanceTimer);
+      const cur = state.deck[state.index];
+      state.lastPassedInfo = `처음 보는 글자 ${cur.char} = "${cur.ko}" (${cur.ro}) · 틀림 처리 안 함`;
+      state.index += 1;
+      renderCard(false);
+    });
+
+    // Mode & Control listeners
+    modeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        try { localStorage.setItem("kana_pref_mode", state.mode); } catch (_) {}
+        syncControlsUI();
+        applyModeView();
+      });
+    });
+
+    scriptBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.customOnly) return;
+        state.script = btn.dataset.script;
+        try { localStorage.setItem("kana_pref_script", state.script); } catch (_) {}
+        startSession();
+      });
+    });
+
+    customBtn.addEventListener("click", () => {
+      if (state.selectedChars.length === 0) {
+        openChartSheet();
+        return;
+      }
+      state.customOnly = !state.customOnly;
+      try { localStorage.setItem("kana_pref_custom_only", String(state.customOnly)); } catch (_) {}
+      startSession();
+    });
+
+    dakutenBtn.addEventListener("click", () => {
+      if (state.customOnly) return;
+      state.includeDakuten = !state.includeDakuten;
+      try { localStorage.setItem("kana_pref_dakuten", String(state.includeDakuten)); } catch (_) {}
+      startSession();
+    });
+
+    orderBtn.addEventListener("click", () => {
+      state.randomOrder = !state.randomOrder;
+      try { localStorage.setItem("kana_pref_order", state.randomOrder ? "rand" : "seq"); } catch (_) {}
+      startSession();
+    });
+
+    shuffleBtn.addEventListener("click", () => {
+      state.randomOrder = true;
+      try { localStorage.setItem("kana_pref_order", "rand"); } catch (_) {}
+      state.lastPassedInfo = "순서 새로 섞음";
+      startSession();
+    });
+
+    weakBtn.addEventListener("click", () => {
+      state.weakOnly = !state.weakOnly;
+      startSession();
+    });
+
+    retryWeakBtn.addEventListener("click", () => {
+      const wrongCopy = [...state.sessionWrong];
+      startSession(wrongCopy);
+    });
+
+    restartBtn.addEventListener("click", () => {
+      startSession();
+    });
+
+    // Chart & Custom Selection Sheet
+    function syncSelectionUI() {
+      const n = state.selectedChars.length;
+      selectedCountLabel.textContent = `${n}자 선택됨`;
+      applyCustomBtn.textContent = n > 0 ? `선택한 ${n}자로 복습하기` : "글자 1개 이상 선택";
+      applyCustomBtn.disabled = n === 0;
+      applyCustomBtn.style.opacity = n === 0 ? "0.5" : "1";
+    }
+
+    function renderSavedSets() {
+      savedSetsRow.innerHTML = "";
+      for (let i = 0; i < state.savedSets.length; i++) {
+        const set = state.savedSets[i];
+        const wrap = document.createElement("div");
+        wrap.className = "saved-set-pill";
+
+        const loadBtn = document.createElement("button");
+        loadBtn.type = "button";
+        loadBtn.textContent = `${set.name} (${set.chars.length})`;
+        loadBtn.addEventListener("click", () => {
+          state.selectedChars = [...set.chars];
+          persistSelection();
+          renderChart();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "del-set";
+        delBtn.textContent = "×";
+        delBtn.setAttribute("aria-label", `${set.name} 삭제`);
+        delBtn.addEventListener("click", () => {
+          state.savedSets.splice(i, 1);
+          persistSavedSets();
+          renderSavedSets();
+        });
+
+        wrap.appendChild(loadBtn);
+        wrap.appendChild(delBtn);
+        savedSetsRow.appendChild(wrap);
+      }
+    }
+
+    function toggleCharSelection(ch) {
+      const idx = state.selectedChars.indexOf(ch);
+      if (idx >= 0) state.selectedChars.splice(idx, 1);
+      else state.selectedChars.push(ch);
+      persistSelection();
+      syncControlsUI();
+      renderChart();
+    }
+
+    function renderChart() {
+      const isHira = state.chartTab === "hiragana";
+      const selectedSet = new Set(state.selectedChars);
+      chartBasicGrid.innerHTML = "";
+      chartDakutenGrid.innerHTML = "";
+
+      const layoutBasic = [];
+      for (let i = 0; i < BASIC_DATA.length; i++) {
+        const item = BASIC_DATA[i];
+        if (item.h === "や" || item.h === "ゆ") {
+          layoutBasic.push(item, null);
+        } else if (item.h === "わ") {
+          layoutBasic.push(item, null, null, null);
+        } else {
+          layoutBasic.push(item);
+        }
+      }
+
+      for (const item of layoutBasic) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        if (!item) {
+          cell.className = "chart-cell empty";
+          cell.tabIndex = -1;
+        } else {
+          const ch = isHira ? item.h : item.k;
+          const st = getStat(ch);
+          cell.className = "chart-cell";
+          if (selectedSet.has(ch)) cell.classList.add("selected");
+          if (st.ok >= 2 && st.ok > st.ng) cell.classList.add("mastered");
+          else if (st.ng > 0 && st.ng >= st.ok) cell.classList.add("weak");
+          cell.innerHTML = `<span class="c-kana">${ch}</span><span class="c-ko">${item.ko}</span>`;
+          cell.addEventListener("click", () => toggleCharSelection(ch));
+        }
+        chartBasicGrid.appendChild(cell);
+      }
+
+      for (const item of DAKUTEN_DATA) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        const ch = isHira ? item.h : item.k;
+        const st = getStat(ch);
+        cell.className = "chart-cell";
+        if (selectedSet.has(ch)) cell.classList.add("selected");
+        if (st.ok >= 2 && st.ok > st.ng) cell.classList.add("mastered");
+        else if (st.ng > 0 && st.ng >= st.ok) cell.classList.add("weak");
+        cell.innerHTML = `<span class="c-kana">${ch}</span><span class="c-ko">${item.ko}</span>`;
+        cell.addEventListener("click", () => toggleCharSelection(ch));
+        chartDakutenGrid.appendChild(cell);
+      }
+
+      syncSelectionUI();
+      renderSavedSets();
+    }
+
+    function openChartSheet() {
+      state.chartTab = state.script === "katakana" ? "katakana" : "hiragana";
+      chartTabBtns.forEach((b) => b.classList.toggle("active", b.dataset.chartTab === state.chartTab));
+      renderChart();
+      chartSheet.classList.add("open");
+    }
+
+    openChartBtn.addEventListener("click", openChartSheet);
+
+    closeChartBtn.addEventListener("click", () => {
+      chartSheet.classList.remove("open");
+    });
+
+    chartSheet.addEventListener("click", (e) => {
+      if (e.target === chartSheet) {
+        chartSheet.classList.remove("open");
+      }
+    });
+
+    chartTabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.chartTab = btn.dataset.chartTab;
+        chartTabBtns.forEach((b) => b.classList.toggle("active", b.dataset.chartTab === state.chartTab));
+        renderChart();
+      });
+    });
+
+    presetDuolingoBtn.addEventListener("click", () => {
+      if (DUOLINGO_DEFAULT.length === 0) return;
+      state.selectedChars = [...DUOLINGO_DEFAULT];
+      persistSelection();
+      syncControlsUI();
+      renderChart();
+    });
+
+    selectAllTabBtn.addEventListener("click", () => {
+      const isHira = state.chartTab === "hiragana";
+      const allInTab = [...BASIC_DATA, ...DAKUTEN_DATA].map((x) => (isHira ? x.h : x.k));
+      const next = new Set([...state.selectedChars, ...allInTab]);
+      state.selectedChars = [...next];
+      persistSelection();
+      syncControlsUI();
+      renderChart();
+    });
+
+    clearSelectionBtn.addEventListener("click", () => {
+      state.selectedChars = [];
+      persistSelection();
+      syncControlsUI();
+      renderChart();
+    });
+
+    saveSetForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = saveSetInput.value.trim();
+      if (!name || state.selectedChars.length === 0) return;
+      state.savedSets.push({ name, chars: [...state.selectedChars] });
+      persistSavedSets();
+      saveSetInput.value = "";
+      renderSavedSets();
+    });
+
+    applyCustomBtn.addEventListener("click", () => {
+      if (state.selectedChars.length === 0) return;
+      state.customOnly = true;
+      state.weakOnly = false;
+      try { localStorage.setItem("kana_pref_custom_only", "true"); } catch (_) {}
+      chartSheet.classList.remove("open");
+      startSession();
+    });
+
+    // ===== Today's Words (오늘의 단어) logic =====
+    const vocabView = document.getElementById("vocabView");
+    const vocabDateLabel = document.getElementById("vocabDateLabel");
+    const vocabCountLabel = document.getElementById("vocabCountLabel");
+    const vocabKnownLabel = document.getElementById("vocabKnownLabel");
+    const vocabProgressFill = document.getElementById("vocabProgressFill");
+    const vocabListView = document.getElementById("vocabListView");
+    const vocabTodayList = document.getElementById("vocabTodayList");
+    const vocabQuizBtn = document.getElementById("vocabQuizBtn");
+    const vocabMoreBtn = document.getElementById("vocabMoreBtn");
+    const vocabExtraWrap = document.getElementById("vocabExtraWrap");
+    const vocabExtraList = document.getElementById("vocabExtraList");
+    const vocabExtraCount = document.getElementById("vocabExtraCount");
+    const vocabQuizView = document.getElementById("vocabQuizView");
+    const vocabQuizCard = document.getElementById("vocabQuizCard");
+    const quizBadge = document.getElementById("quizBadge");
+    const quizCountLabel = document.getElementById("quizCountLabel");
+    const quizWord = document.getElementById("quizWord");
+    const quizQuestion = document.getElementById("quizQuestion");
+    const quizOptions = document.getElementById("quizOptions");
+    const quizFeedback = document.getElementById("quizFeedback");
+    const quizBackBtn = document.getElementById("quizBackBtn");
+    const quizNextBtn = document.getElementById("quizNextBtn");
+    const quizResultCard = document.getElementById("quizResultCard");
+    const quizScore = document.getElementById("quizScore");
+    const quizDesc = document.getElementById("quizDesc");
+    const quizRetryBtn = document.getElementById("quizRetryBtn");
+    const quizFinishBtn = document.getElementById("quizFinishBtn");
+
+    let vocabExtraOffset = 1;
+
+    function vocabDayInfo() {
+      const now = new Date();
+      const blocks = Math.ceil(VOCAB.length / VOCAB_PER_DAY);
+      const dayNum = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+      return { date: now, block: ((dayNum % blocks) + blocks) % blocks, blocks };
+    }
+
+    function getTodayWords() {
+      const { block } = vocabDayInfo();
+      return VOCAB.slice(block * VOCAB_PER_DAY, block * VOCAB_PER_DAY + VOCAB_PER_DAY);
+    }
+
+    function isVocabKnown(id) {
+      try {
+        const v = localStorage.getItem("vocab_known_" + id);
+        return v === "1" || v === "true";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function setVocabKnown(id, known) {
+      try {
+        if (known) localStorage.setItem("vocab_known_" + id, "1");
+        else localStorage.removeItem("vocab_known_" + id);
+      } catch (_) {}
+    }
+
+    function updateVocabProgress() {
+      const words = getTodayWords();
+      const known = words.filter((w) => isVocabKnown(w.id)).length;
+      vocabKnownLabel.textContent = `${known}/${words.length} 외움`;
+      vocabProgressFill.style.width = `${Math.round((known / words.length) * 100)}%`;
+    }
+
+    function syncVocabKnowButtons(id) {
+      const known = isVocabKnown(id);
+      document.querySelectorAll(`.vocab-know[data-vocab-id="${id}"]`).forEach((btn) => {
+        btn.classList.toggle("known", known);
+        btn.setAttribute("aria-pressed", known ? "true" : "false");
+      });
+    }
+
+    function buildVocabCard(word) {
+      const card = document.createElement("article");
+      card.className = "flashcard vocab-card";
+      card.dataset.vocabId = word.id;
+
+      const top = document.createElement("div");
+      top.className = "vocab-top";
+      const cat = document.createElement("span");
+      cat.className = "badge";
+      cat.textContent = word.cat;
+
+      const known = isVocabKnown(word.id);
+      const knowBtn = document.createElement("button");
+      knowBtn.type = "button";
+      knowBtn.className = "vocab-know" + (known ? " known" : "");
+      knowBtn.dataset.vocabId = word.id;
+      knowBtn.setAttribute("aria-pressed", known ? "true" : "false");
+      knowBtn.innerHTML = `<svg class="glyph" style="width:14px;height:14px;" aria-hidden="true"><use href="#glyph-check"></use></svg><span>암기 완료</span>`;
+      knowBtn.addEventListener("click", () => {
+        const next = !isVocabKnown(word.id);
+        setVocabKnown(word.id, next);
+        syncVocabKnowButtons(word.id);
+        updateVocabProgress();
+      });
+
+      top.appendChild(cat);
+      top.appendChild(knowBtn);
+
+      const jp = document.createElement("div");
+      jp.className = "vocab-word";
+      jp.textContent = word.jp;
+
+      const reading = document.createElement("div");
+      reading.className = "vocab-reading";
+      reading.textContent = word.reading;
+
+      const meaning = document.createElement("div");
+      meaning.className = "vocab-meaning";
+      meaning.textContent = word.ko;
+
+      const ex = document.createElement("div");
+      ex.className = "vocab-ex";
+      const exJp = document.createElement("div");
+      exJp.className = "vocab-ex-jp";
+      exJp.textContent = word.ex.jp;
+      const exReading = document.createElement("div");
+      exReading.className = "vocab-ex-reading";
+      exReading.textContent = word.ex.reading;
+      const exKo = document.createElement("div");
+      exKo.className = "vocab-ex-ko";
+      exKo.textContent = word.ex.ko;
+      ex.appendChild(exJp);
+      ex.appendChild(exReading);
+      ex.appendChild(exKo);
+
+      card.appendChild(top);
+      card.appendChild(jp);
+      card.appendChild(reading);
+      card.appendChild(meaning);
+      card.appendChild(ex);
+      return card;
+    }
+
+    function renderVocabList() {
+      const { date, blocks } = vocabDayInfo();
+      vocabDateLabel.textContent = `${date.getMonth() + 1}월 ${date.getDate()}일`;
+      const words = getTodayWords();
+      vocabCountLabel.textContent = String(words.length);
+      vocabTodayList.innerHTML = "";
+      vocabExtraList.innerHTML = "";
+      vocabExtraWrap.style.display = "none";
+      vocabExtraCount.textContent = "0개";
+      vocabExtraOffset = 1;
+      for (const w of words) vocabTodayList.appendChild(buildVocabCard(w));
+      vocabMoreBtn.disabled = blocks <= 1;
+      vocabMoreBtn.querySelector("span").textContent = "다른 단어 더 보기";
+      updateVocabProgress();
+      vocabListView.style.display = "flex";
+      vocabQuizView.style.display = "none";
+    }
+
+    function addMoreVocab() {
+      const { block, blocks } = vocabDayInfo();
+      if (vocabExtraOffset >= blocks) {
+        vocabMoreBtn.disabled = true;
+        vocabMoreBtn.querySelector("span").textContent = "모든 단어 확인 완료";
+        return;
+      }
+      const b = (block + vocabExtraOffset) % blocks;
+      vocabExtraOffset += 1;
+      const words = VOCAB.slice(b * VOCAB_PER_DAY, b * VOCAB_PER_DAY + VOCAB_PER_DAY);
+      for (const w of words) vocabExtraList.appendChild(buildVocabCard(w));
+      vocabExtraWrap.style.display = "flex";
+      vocabExtraCount.textContent = `${vocabExtraList.children.length}개`;
+      if (vocabExtraOffset >= blocks) {
+        vocabMoreBtn.disabled = true;
+        vocabMoreBtn.querySelector("span").textContent = "모든 단어 확인 완료";
+      }
+    }
+
+    const vocabQuiz = { questions: [], index: 0, correct: 0, answered: false };
+
+    function shuffleCopy(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function vocabDistractors(target, key, count) {
+      const todayIds = new Set(getTodayWords().map((w) => w.id));
+      const pool = VOCAB.filter((w) => w.id !== target.id && w[key] !== target[key]);
+      const fresh = shuffleCopy(pool.filter((w) => !todayIds.has(w.id)));
+      const rest = shuffleCopy(pool.filter((w) => todayIds.has(w.id)));
+      const chosen = [];
+      const seen = new Set([target[key]]);
+      for (const w of [...fresh, ...rest]) {
+        if (chosen.length >= count) break;
+        if (seen.has(w[key])) continue;
+        seen.add(w[key]);
+        chosen.push(w[key]);
+      }
+      return chosen;
+    }
+
+    function buildVocabQuiz() {
+      const words = getTodayWords();
+      vocabQuiz.questions = words.map((w, i) => {
+        const type = i % 2 === 0 ? "meaning" : "reading";
+        const key = type === "meaning" ? "ko" : "reading";
+        const correct = w[key];
+        return { word: w, type, correct, options: shuffleCopy([correct, ...vocabDistractors(w, key, 3)]) };
+      });
+      vocabQuiz.index = 0;
+      vocabQuiz.correct = 0;
+      vocabQuiz.answered = false;
+    }
+
+    function renderVocabQuizQuestion() {
+      const q = vocabQuiz.questions[vocabQuiz.index];
+      quizResultCard.style.display = "none";
+      vocabQuizCard.style.display = "flex";
+      quizBadge.className = "badge";
+      quizBadge.textContent = q.type === "meaning" ? "뜻 맞히기" : "발음 맞히기";
+      quizCountLabel.textContent = `${vocabQuiz.index + 1} / ${vocabQuiz.questions.length}`;
+      quizWord.textContent = q.word.jp;
+      quizQuestion.textContent = q.type === "meaning" ? "이 단어의 뜻" : "이 단어의 읽기";
+      quizFeedback.className = "quiz-feedback";
+      quizFeedback.textContent = "";
+      vocabQuiz.answered = false;
+      quizNextBtn.disabled = true;
+      quizNextBtn.textContent = vocabQuiz.index === vocabQuiz.questions.length - 1 ? "결과 보기" : "다음 문제";
+      quizOptions.innerHTML = "";
+      for (const opt of q.options) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "quiz-option";
+        b.textContent = opt;
+        b.addEventListener("click", () => answerVocabQuiz(opt, b));
+        quizOptions.appendChild(b);
+      }
+    }
+
+    function answerVocabQuiz(selected, btn) {
+      if (vocabQuiz.answered) return;
+      vocabQuiz.answered = true;
+      const q = vocabQuiz.questions[vocabQuiz.index];
+      const ok = selected === q.correct;
+      if (ok) vocabQuiz.correct += 1;
+      quizOptions.querySelectorAll(".quiz-option").forEach((el) => {
+        el.disabled = true;
+        if (el.textContent === q.correct) el.classList.add("correct");
+        else if (el === btn) el.classList.add("wrong");
+        else el.classList.add("dim");
+      });
+      quizFeedback.className = "quiz-feedback " + (ok ? "ok" : "wrong");
+      quizFeedback.textContent = ok
+        ? "정답"
+        : `정답 ${q.type === "meaning" ? q.correct : q.word.ko} (${q.type === "meaning" ? q.word.reading : q.correct})`;
+      quizNextBtn.disabled = false;
+    }
+
+    function showVocabQuizResult() {
+      const total = vocabQuiz.questions.length;
+      vocabQuizCard.style.display = "none";
+      quizResultCard.style.display = "flex";
+      quizScore.textContent = `${vocabQuiz.correct} / ${total}`;
+      quizDesc.textContent = vocabQuiz.correct === total
+        ? "오늘의 단어 전체 정답"
+        : `${total}개 중 ${vocabQuiz.correct}개 정답 · 틀린 단어는 카드에서 복습`;
+    }
+
+    function openVocabQuiz() {
+      buildVocabQuiz();
+      vocabListView.style.display = "none";
+      vocabQuizView.style.display = "flex";
+      renderVocabQuizQuestion();
+    }
+
+    function closeVocabQuiz() {
+      vocabQuizView.style.display = "none";
+      vocabListView.style.display = "flex";
+    }
+
+    vocabQuizBtn.addEventListener("click", openVocabQuiz);
+    vocabMoreBtn.addEventListener("click", addMoreVocab);
+    quizBackBtn.addEventListener("click", closeVocabQuiz);
+    quizFinishBtn.addEventListener("click", closeVocabQuiz);
+    quizRetryBtn.addEventListener("click", () => {
+      buildVocabQuiz();
+      renderVocabQuizQuestion();
+    });
+    quizNextBtn.addEventListener("click", () => {
+      if (!vocabQuiz.answered) return;
+      if (vocabQuiz.index < vocabQuiz.questions.length - 1) {
+        vocabQuiz.index += 1;
+        renderVocabQuizQuestion();
+      } else {
+        showVocabQuizResult();
+      }
+    });
+
+    function applyModeView() {
+      const isVocab = state.mode === "vocab";
+      document.querySelector(".app").classList.toggle("vocab-mode", isVocab);
+      vocabView.style.display = isVocab ? "flex" : "none";
+      if (isVocab) {
+        renderVocabList();
+      } else {
+        renderCard(false);
+      }
+    }
+
+    // Init
+    startSession();
+    if (state.mode === "vocab") applyModeView();
+  </script>
+</body>
+</html>
