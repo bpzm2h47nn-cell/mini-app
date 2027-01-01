@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "설명서 보관함",
+  "short_name": "설명서 보관함",
+  "description": "제품 설명서를 사진으로 모아 두고 핵심 내용만 요약해 두는 설명서 보관함",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F7F9",
+  "theme_color": "#F6F7F9",
+  "icons": [
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
